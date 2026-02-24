@@ -180,6 +180,7 @@ export async function GET() {
     const attendanceMap = new Map<string, {
       city: string; sport: string; reportingTime: string;
       isLate: boolean; timestamp: string;
+      name: string; gender: string;
     }>();
 
     const emailCount = new Map<string, number>(); // for duplicate detection
@@ -230,11 +231,18 @@ export async function GET() {
           sport = normalizeSport(row['Sport Participated In  '] || '');
         }
 
+        // Name: DEL uses trailing-space variant, others don't
+        const attName = (
+          row['Full Name (as per IITM records) '] ||
+          row['Full Name (as per IITM records)'] || ''
+        ).trim();
+        const attGender = (row['Gender'] || '').trim();
+
         const reportingTime = (row['Time of Reporting (approx.)  '] || '').trim();
 
         // Only store first occurrence (dedup)
         if (!attendanceMap.has(email)) {
-          attendanceMap.set(email, { city, sport, reportingTime, isLate, timestamp });
+          attendanceMap.set(email, { city, sport, reportingTime, isLate, timestamp, name: attName, gender: attGender });
         }
       }
     }
@@ -245,6 +253,8 @@ export async function GET() {
     }
 
     // ── 3. Build Master Dataset ─────────────────────────────────────────────
+    const regEmailSet = new Set(registrations.map(r => r.email));
+
     const masterData: MasterRecord[] = registrations.map((reg) => {
       const att = attendanceMap.get(reg.email);
       return {
@@ -257,6 +267,30 @@ export async function GET() {
       };
     });
 
+    // Append attendance-only records: attended but email not in registration dataset.
+    // These are real participants who either skipped the registration form or
+    // registered with a different email address. Excluding them silently would
+    // undercount attendance in every city metric.
+    for (const [email, att] of attendanceMap.entries()) {
+      if (regEmailSet.has(email)) continue; // already in masterData above
+      masterData.push({
+        email,
+        name:             att.name    || '',
+        city:             att.city    || '',
+        gender:           att.gender  || '',
+        sport:            att.sport   || '',
+        badmintonType:    '',
+        cricketRole:      '',
+        house:            '',
+        age:              null,
+        isAttended:       true,
+        attendanceSport:  att.sport   || '',
+        reportingTime:    att.reportingTime || '',
+        isLateSubmission: att.isLate  || false,
+        isDuplicate:      false,
+      });
+    }
+
     // Missing phone count from registrations
     const regCsvParsed = regParsed.data as RegRow[];
     dataQualityFlags.missingPhone = regCsvParsed.filter(
@@ -264,9 +298,11 @@ export async function GET() {
     ).length;
 
     // ── 4. Compute Metrics ──────────────────────────────────────────────────
-    const totalRegistrations = masterData.length;
+    // Registration count = only those who filled the registration form.
+    // Attendance count   = everyone who attended (including attendance-only records).
+    const totalRegistrations = registrations.length;
     const totalAttended = masterData.filter(d => d.isAttended).length;
-    const totalNoShows = totalRegistrations - totalAttended;
+    const totalNoShows = totalRegistrations - masterData.filter(d => d.isAttended && regEmailSet.has(d.email)).length;
     const overallAttendanceRate = totalRegistrations > 0
       ? (totalAttended / totalRegistrations) * 100
       : 0;
@@ -288,16 +324,18 @@ export async function GET() {
         });
       }
       const cs = cityMap.get(r.city)!;
-      cs.registered++;
+      const isRegistered = regEmailSet.has(r.email);
 
-      // Sport
-      if (r.sport === 'Badminton') cs.badmintonRegistered++;
-      else if (r.sport === 'Cricket') cs.cricketRegistered++;
-      else if (r.sport === 'Both') cs.bothRegistered++;
-
-      // Gender
-      if (r.gender === 'Male') cs.maleRegistered++;
-      else if (r.gender === 'Female') cs.femaleRegistered++;
+      if (isRegistered) {
+        cs.registered++;
+        // Sport registration counts
+        if (r.sport === 'Badminton') cs.badmintonRegistered++;
+        else if (r.sport === 'Cricket') cs.cricketRegistered++;
+        else if (r.sport === 'Both') cs.bothRegistered++;
+        // Gender registration counts
+        if (r.gender === 'Male') cs.maleRegistered++;
+        else if (r.gender === 'Female') cs.femaleRegistered++;
+      }
 
       if (r.isAttended) {
         cs.attended++;
@@ -322,7 +360,7 @@ export async function GET() {
     for (const r of masterData) {
       const s = r.sport || 'Unknown';
       if (!sportMap.has(s)) sportMap.set(s, { reg: 0, att: 0 });
-      sportMap.get(s)!.reg++;
+      if (regEmailSet.has(r.email)) sportMap.get(s)!.reg++;
       if (r.isAttended) sportMap.get(s)!.att++;
     }
     const sportStats: SportStats[] = Array.from(sportMap.entries()).map(([sport, v]) => ({
@@ -337,7 +375,7 @@ export async function GET() {
     for (const r of masterData) {
       const g = r.gender || 'Unknown';
       if (!genderMap.has(g)) genderMap.set(g, { reg: 0, att: 0 });
-      genderMap.get(g)!.reg++;
+      if (regEmailSet.has(r.email)) genderMap.get(g)!.reg++;
       if (r.isAttended) genderMap.get(g)!.att++;
     }
     const genderStats: GenderStats[] = Array.from(genderMap.entries()).map(([gender, v]) => ({
@@ -350,6 +388,7 @@ export async function GET() {
     // House stats
     const houseMap = new Map<string, { reg: number; att: number }>();
     for (const r of masterData) {
+      if (!regEmailSet.has(r.email)) continue; // attendance-only: no house data
       const h = r.house || 'Unknown';
       if (!houseMap.has(h)) houseMap.set(h, { reg: 0, att: 0 });
       houseMap.get(h)!.reg++;
@@ -390,7 +429,7 @@ export async function GET() {
         : r.email.includes('@ds.') ? 'ds.study.iitm.ac.in'
         : 'Other';
       if (!domainMap.has(domain)) domainMap.set(domain, { reg: 0, att: 0 });
-      domainMap.get(domain)!.reg++;
+      if (regEmailSet.has(r.email)) domainMap.get(domain)!.reg++;
       if (r.isAttended) domainMap.get(domain)!.att++;
     }
     const domainStats: DomainStats[] = Array.from(domainMap.entries())
