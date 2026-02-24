@@ -53,6 +53,14 @@ export default function OverallAnalysis() {
       <div className="space-y-2">
         <h2 className="text-xl font-bold text-slate-800">1. Registration to Attendance Funnel</h2>
       </div>
+      <div className="rounded-2xl bg-slate-50 border border-slate-200 px-6 py-4">
+        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Why this matters</p>
+        <p className="text-slate-600 text-sm leading-relaxed max-w-4xl">
+          This section explores where participants drop off after registration. Comparing cities
+          here helps identify strong engagement areas and areas needing improvement. Every
+          percentage point of drop-off is a real participant who registered but did not attend.
+        </p>
+      </div>
       <Card className="border-slate-100">
         <CardHeader>
           <CardTitle className="text-base font-semibold">
@@ -65,11 +73,11 @@ export default function OverallAnalysis() {
             attended={metrics.totalAttended}
           />
           <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-            The funnel illustrates the macro-level conversion from registration intention to physical
-            attendance. The reduction visible here is not simply a logistical issue — it reflects a
-            combination of communication gaps, scheduling conflicts, and varying levels of local
-            operational execution. Closing this funnel gap is the single most impactful lever for
-            improving future event outcomes.
+            The funnel view shows overall conversion from registration to attendance, revealing
+            the scale of drop-offs. The reduction visible here is not simply a logistical issue
+            — it reflects a combination of communication gaps, scheduling conflicts, and varying
+            levels of local operational execution. Closing this gap is the single most impactful
+            lever for improving future event outcomes.
           </p>
         </CardContent>
       </Card>
@@ -106,10 +114,10 @@ export default function OverallAnalysis() {
           <CardContent>
             <NoShowRateChart data={metrics.cityStats} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              High no-show rates in specific cities represent concentrated operational risk.
-              These are not merely statistical anomalies — each percentage point of no-show
-              represents a participant who engaged enough to register but did not receive
-              sufficient follow-through to attend.
+              This chart ranks cities by their no-show rates, indicating where follow-up
+              improvements could have the most impact. High no-show rates in specific cities
+              represent concentrated operational risk — each percentage point is a participant
+              who engaged enough to register but did not receive sufficient follow-through to attend.
             </p>
           </CardContent>
         </Card>

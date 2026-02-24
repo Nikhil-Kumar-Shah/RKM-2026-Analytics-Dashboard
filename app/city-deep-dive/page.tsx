@@ -195,7 +195,9 @@ export default function CityDeepDive() {
         <div className="space-y-2">
           <h1 className="text-4xl font-bold tracking-tight text-slate-900">City-wise Performance Deep Dive</h1>
           <p className="text-slate-500 text-base max-w-2xl leading-relaxed">
-            Select a city to explore detailed performance metrics, trends, and participant-level data.
+            Select a city to examine local attendance performance. The charts and tables below show
+            how registrations translated into attendance for the selected city, and how it compares
+            to the overall average across all eight RKM 2026 locations.
           </p>
         </div>
         <div className="shrink-0 w-full sm:w-56">
@@ -242,6 +244,21 @@ export default function CityDeepDive() {
                 </p>
               </CardContent>
             </Card>
+          </div>
+
+          {/* Interpretation block */}
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 px-6 py-4">
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Interpretation</p>
+            <p className="text-slate-600 text-sm leading-relaxed">
+              Compared to the overall average of{" "}
+              <strong>{metrics.overallAttendanceRate.toFixed(1)}%</strong>,{" "}
+              <strong>{selectedCity}</strong> shows{" "}
+              <strong className={above ? "text-emerald-700" : "text-red-600"}>
+                {above ? "above-average" : "below-average"} attendance effectiveness
+              </strong>{" "}
+              ({above ? "+" : ""}{diff.toFixed(1)} pp). This insight can guide targeted outreach
+              and operational priorities for future events in this city.
+            </p>
           </div>
 
           {/* House Distribution */}

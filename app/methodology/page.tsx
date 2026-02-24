@@ -148,6 +148,14 @@ export default function Methodology() {
                 <p className="text-xl font-bold text-slate-900">{metrics.dataQuality.missingPhone}</p>
               </div>
             </div>
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-600 space-y-2">
+              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Assumptions</p>
+              <ul className="space-y-1.5">
+                <li className="flex items-start gap-2"><span className="text-indigo-400 mt-0.5 shrink-0">▸</span><span>Missing attendance records are treated as No-shows — no entry in a city's attendance file means the participant did not attend.</span></li>
+                <li className="flex items-start gap-2"><span className="text-indigo-400 mt-0.5 shrink-0">▸</span><span>Duplicate entries are resolved by unique email identifier — the most recent record is retained.</span></li>
+                <li className="flex items-start gap-2"><span className="text-indigo-400 mt-0.5 shrink-0">▸</span><span>Participants who registered but whose email did not match any city dataset are counted as No-shows in the aggregate funnel.</span></li>
+              </ul>
+            </div>
           </CardContent>
         </Card>
 

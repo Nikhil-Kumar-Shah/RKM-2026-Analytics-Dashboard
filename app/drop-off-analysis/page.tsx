@@ -47,6 +47,14 @@ export default function DropOffAnalysis() {
       </div>
 
       {/* Chart 1: Overall Funnel — full width */}
+      <div className="rounded-2xl bg-red-50 border border-red-100 px-6 py-4">
+        <p className="text-xs font-bold text-red-400 uppercase tracking-widest mb-1">Purpose of this section</p>
+        <p className="text-slate-600 text-sm leading-relaxed max-w-4xl">
+          This page identifies where the largest drop-offs occur after registration, isolating
+          cities with high no-show rates. The charts below quantify the problem so it can be
+          acted on specifically rather than addressed by blanket policy.
+        </p>
+      </div>
       <Card className="border-slate-100">
         <CardHeader>
           <CardTitle className="text-base font-semibold">Overall Funnel — Registered → Attended</CardTitle>
@@ -88,7 +96,9 @@ export default function DropOffAnalysis() {
           <CardContent>
             <AttendanceRateLineChart data={metrics.cityStats} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              This ranking clearly separates high-performing cities from underperforming ones, helping focus operational and engagement efforts.
+              This ranking helps prioritise cities that need focused interventions, separating
+              high-performing cities from underperforming ones. Cities near the bottom of this
+              chart should be the first targets for operational review before the next event.
             </p>
           </CardContent>
         </Card>

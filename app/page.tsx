@@ -70,6 +70,17 @@ export default function Overview() {
         </p>
       </div>
 
+      {/* ── Overall Summary Callout ── */}
+      <div className="rounded-2xl bg-indigo-50 border border-indigo-100 p-6">
+        <p className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-2">Overall Summary</p>
+        <p className="text-slate-700 text-sm leading-relaxed max-w-4xl">
+          This dashboard shows how effectively registrations converted into attendance for RKM 2026
+          across all cities. The overall attendance rate reflects engagement levels after initial
+          interest. City-to-city variation highlights where local strategies were most and least
+          effective — and where organisational energy should be focused for the next event cycle.
+        </p>
+      </div>
+
       {/* ── KPI Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <StatCard label="Total Registrations"   value={metrics.totalRegistrations.toLocaleString()} sub="Across 8 cities, Feb 2026" colorCls="bg-slate-50 border-slate-200"   Icon={Users} />
@@ -98,11 +109,10 @@ export default function Overview() {
           <CardContent>
             <RegistrationVsAttendanceChart data={metrics.cityStats} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              The gap between the two bars for each city directly represents the no-show volume.
-              Cities where the bars are nearly equal have achieved strong conversion; cities with
-              a wide gap represent the largest opportunities for improvement. Pay particular
-              attention to cities with high absolute registrations but low attendance — these
-              indicate strong initial interest that failed to convert.
+              This chart shows registration volume versus actual attendance for each city. A larger
+              gap between the two bars indicates higher no-show behaviour — strong initial interest
+              that did not convert into physical attendance. Cities with nearly equal bars have
+              executed the registration-to-attendance conversion effectively.
             </p>
           </CardContent>
         </Card>
@@ -114,11 +124,11 @@ export default function Overview() {
           <CardContent>
             <AttendanceRateChart data={metrics.cityStats} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              Attendance rate — defined as attended ÷ registered — is the primary indicator of
-              event conversion effectiveness. A rate above 50% is considered a baseline benchmark;
-              cities exceeding 60% demonstrate strong operational execution. The spread of rates
-              across cities indicates that local factors — outreach strategy, venue quality,
-              scheduling, or volunteer engagement — significantly influence outcomes.
+              This chart shows the attendance rate as a percentage of total registrations,
+              highlighting relative conversion performance across cities. A rate above 50% is
+              considered a baseline benchmark; cities exceeding 60% demonstrate strong operational
+              execution. The spread of rates confirms that local execution quality is the
+              primary variable driving outcomes.
             </p>
           </CardContent>
         </Card>

@@ -99,6 +99,15 @@ export default function Recommendations() {
           <span>Data-Backed Interventions</span>
         </div>
         <h1 className="text-4xl font-bold tracking-tight text-slate-900">Actionable Recommendations</h1>
+        <div className="rounded-2xl bg-emerald-50 border border-emerald-100 px-6 py-4 max-w-4xl">
+          <p className="text-xs font-bold text-emerald-500 uppercase tracking-widest mb-1">Actionable Insight Summary</p>
+          <p className="text-slate-700 text-sm leading-relaxed">
+            Based on attendance rates and no-show patterns, the recommendations below highlight
+            steps that can be taken to improve conversion effectiveness and participant engagement
+            in future RKM editions. Each recommendation is grounded in a specific data finding
+            from this report.
+          </p>
+        </div>
         <p className="text-slate-500 max-w-4xl text-base leading-relaxed">
           The following recommendations are derived directly from patterns identified in the
           registration, attendance, and drop-off data. Each is prioritised by its potential
