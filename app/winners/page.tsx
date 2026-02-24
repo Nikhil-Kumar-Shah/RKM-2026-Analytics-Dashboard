@@ -161,7 +161,12 @@ export default function Winners() {
     <div className="space-y-8 animate-in fade-in duration-500">
 
       {/* ── Header ── */}
-      <div className="space-y-2">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 font-medium">
+          <span className="bg-amber-50 text-amber-700 border border-amber-100 px-2.5 py-0.5 rounded-full font-semibold">Official Results</span>
+          <span>·</span>
+          <span>RKM 2026 · All Cities · Cricket, Badminton &amp; Squash</span>
+        </div>
         <div className="flex items-center gap-3">
           <div className="bg-gradient-to-br from-amber-400 to-orange-500 text-white p-2.5 rounded-xl shadow-lg shadow-amber-200">
             <Trophy className="w-6 h-6" />
@@ -173,6 +178,13 @@ export default function Winners() {
             </p>
           </div>
         </div>
+        <p className="text-slate-500 max-w-4xl text-base leading-relaxed">
+          The following records recognise the tournament winners from across all eight RKM 2026
+          cities. These individuals competed and won in the Cricket, Badminton, and Squash
+          tournaments organised as part of Sportify Rashtriya Khel Mahotsav 2026 — a Pan-India
+          sports series by Sportify Society, IIT Madras BS. Their participation and performance
+          represent the competitive spirit this event was designed to celebrate.
+        </p>
       </div>
 
       {/* ── Summary KPI Cards ── */}
@@ -209,7 +221,13 @@ export default function Winners() {
 
       {/* ── City Trophy Cards ── */}
       <div>
-        <h2 className="text-lg font-bold text-slate-800 mb-4">Winners by City &amp; Sport</h2>
+        <div className="mb-4">
+          <h2 className="text-xl font-bold text-slate-800">Winners by City &amp; Sport</h2>
+          <p className="text-slate-500 text-sm mt-1 max-w-3xl">
+            Each card below shows the tournament winners from a single city, grouped by sport.
+            Winners are listed as recorded in the official results dataset for RKM 2026.
+          </p>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {cityGroups.map(([city, ws]) => (
             <CityTrophyCard key={city} city={city} winners={ws} />
@@ -218,6 +236,16 @@ export default function Winners() {
       </div>
 
       {/* ── Full Winners Table ── */}
+      <div>
+        <div className="mb-4">
+          <h2 className="text-xl font-bold text-slate-800">Complete Winners Registry</h2>
+          <p className="text-slate-500 text-sm mt-1 max-w-3xl">
+            The complete winners list is searchable and filterable by city and sport. Contact
+            details are partially masked for privacy. This registry serves as the official
+            record of RKM 2026 tournament results.
+          </p>
+        </div>
+      </div>
       <Card className="border-slate-100">
         <CardHeader className="border-b border-slate-100 pb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

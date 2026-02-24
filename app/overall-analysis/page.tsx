@@ -31,17 +31,28 @@ export default function OverallAnalysis() {
     <div className="space-y-8 animate-in fade-in duration-500">
 
       {/* Header */}
-      <div className="space-y-2">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 font-medium">
+          <span className="bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full font-semibold">Section 1 of 4</span>
+          <span>·</span>
+          <span>Quantitative Performance Analysis</span>
+        </div>
         <h1 className="text-4xl font-bold tracking-tight text-slate-900">
           Overall Participation Performance
         </h1>
         <p className="text-slate-500 max-w-4xl text-base leading-relaxed">
-          This section evaluates the overall effectiveness of participant conversion from
-          registration to actual attendance across all cities.
+          This section provides a deep quantitative assessment of how effectively participant interest
+          — captured through registration — converted into actual attendance at RKM 2026 events.
+          The analysis covers the aggregate funnel, city-level breakdown, house affiliation trends,
+          and programme cohort comparisons. Together, these charts reveal both the scale of participation
+          and the structural gaps that need to be addressed.
         </p>
       </div>
 
       {/* Funnel — full width */}
+      <div className="space-y-2">
+        <h2 className="text-xl font-bold text-slate-800">1. Registration to Attendance Funnel</h2>
+      </div>
       <Card className="border-slate-100">
         <CardHeader>
           <CardTitle className="text-base font-semibold">
@@ -54,14 +65,23 @@ export default function OverallAnalysis() {
             attended={metrics.totalAttended}
           />
           <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-            The funnel illustrates the overall drop-off from registration to actual attendance.
-            While a strong volume of registrations was achieved, a noticeable reduction is
-            observed at the attendance stage, indicating a significant no-show segment.
+            The funnel illustrates the macro-level conversion from registration intention to physical
+            attendance. The reduction visible here is not simply a logistical issue — it reflects a
+            combination of communication gaps, scheduling conflicts, and varying levels of local
+            operational execution. Closing this funnel gap is the single most impactful lever for
+            improving future event outcomes.
           </p>
         </CardContent>
       </Card>
 
       {/* Reg vs Att + No-show Rate */}
+      <div className="space-y-2">
+        <h2 className="text-xl font-bold text-slate-800">2. City-Level Participation Breakdown</h2>
+        <p className="text-slate-500 text-sm max-w-3xl leading-relaxed">
+          These charts disaggregate the aggregate funnel into city-level performance, revealing
+          where conversion is strong and where significant no-show volumes are concentrated.
+        </p>
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="border-slate-100">
           <CardHeader>
@@ -72,9 +92,9 @@ export default function OverallAnalysis() {
           <CardContent>
             <RegistrationVsAttendanceChart data={metrics.cityStats} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              Some cities maintain a relatively small gap between registrations and attendance,
-              while others experience substantial drop-offs, pointing to uneven performance
-              across locations.
+              Cities where the two bars are close together indicate efficient conversion — participants
+              who registered largely showed up. Wide gaps signal systemic issues that are specific
+              to that city’s execution, not broadly representative of national demand.
             </p>
           </CardContent>
         </Card>
@@ -86,8 +106,10 @@ export default function OverallAnalysis() {
           <CardContent>
             <NoShowRateChart data={metrics.cityStats} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              Cities with higher no-show rates represent operational risk areas where engagement
-              strategies or event logistics may need to be improved.
+              High no-show rates in specific cities represent concentrated operational risk.
+              These are not merely statistical anomalies — each percentage point of no-show
+              represents a participant who engaged enough to register but did not receive
+              sufficient follow-through to attend.
             </p>
           </CardContent>
         </Card>
@@ -95,10 +117,12 @@ export default function OverallAnalysis() {
 
       {/* House Analysis */}
       <div className="space-y-2 pt-2">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">House Affiliation Analysis</h2>
+        <h2 className="text-xl font-bold text-slate-800">3. House Affiliation Analysis</h2>
         <p className="text-slate-500 max-w-4xl text-sm leading-relaxed">
-          Participation breakdown by IITM BS House across all cities &mdash; showing which houses
-          drove the most registrations and who converted best to attendance.
+          Breaking participation down by IITM BS House affiliation reveals whether certain cohorts
+          drive disproportionate registration volume and whether that translates into proportional
+          attendance. Houses with strong registration but weak attendance suggest a leadership or
+          engagement gap within the house community.
         </p>
       </div>
 
@@ -109,20 +133,25 @@ export default function OverallAnalysis() {
         <CardContent>
           <HouseBarChart data={metrics.houseStats as any[]} />
           <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-            Houses are ranked by total registrations. The gap between the two bars indicates no-show
-            volume per house, while houses where bars are nearly equal demonstrate the strongest
-            attendance discipline.
+              Houses with near-equal bars demonstrate strong community engagement — their
+              registration intent is matched by actual attendance discipline. Houses with
+              large registration-to-attendance gaps may benefit from house-level accountability
+              systems, such as house captains who track and remind registered members.
           </p>
         </CardContent>
       </Card>
 
       {/* Email Domain Analysis heading */}
       <div className="space-y-2 pt-2">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
-          Email Domain Analysis
+        <h2 className="text-xl font-bold text-slate-800">
+          4. Programme Cohort Analysis
         </h2>
         <p className="text-slate-500 max-w-4xl text-sm leading-relaxed">
-          Comparison of participation between the two IITM student programme cohorts &mdash; the{" "}
+          Comparing the two primary student programme cohorts — Data Science and Electronic Systems —
+          reveals whether participation patterns differ between them. This is useful for tailoring
+          outreach messaging and understanding which cohort demonstrates stronger event affinity.
+          Cohort-specific differences in attendance rate may reflect differences in curriculum
+          intensity, awareness levels, or access to event communications.{" "}
           <span className="font-semibold text-indigo-700">DS Programme</span>{" "}
           (<code className="bg-slate-100 px-1 rounded text-xs">ds.study.iitm.ac.in</code>) and
           the{" "}
@@ -196,12 +225,33 @@ export default function OverallAnalysis() {
             <DomainAttendanceRateChart data={metrics.domainStats as any[]} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
               The attendance conversion rate of each programme reveals which cohort shows higher
-              engagement &mdash; useful for targeted outreach planning in future events.
+              engagement — useful for targeted outreach planning in future events.
             </p>
           </CardContent>
         </Card>
       </div>
 
+      {/* ── Narrative Summary ── */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="w-1 h-6 rounded-full bg-slate-400 shrink-0" />
+          <h3 className="text-base font-bold text-slate-900">Analysis Summary</h3>
+        </div>
+        <p className="text-slate-600 text-sm leading-relaxed max-w-4xl">
+          The funnel and city comparison charts together confirm that while RKM 2026 achieved strong
+          registration numbers — demonstrating healthy participant intent — the conversion to physical
+          attendance was uneven. Some cities executed exceptionally well; others experienced
+          participation drop-offs that are not explained by registration volume alone. The house
+          and cohort analysis adds granularity: certain communities and programme cohorts drove
+          outsized registrations, and their attendance discipline varied meaningfully. These patterns
+          suggest that the national-level event design is sound, but city-level and community-level
+          execution quality is the primary variable determining outcomes.
+        </p>
+        <p className="text-slate-500 text-sm leading-relaxed max-w-4xl mt-3">
+          The next sections — City Deep-Dive and Drop-off Analysis — examine these variations in
+          greater detail and identify specific cities and segments that require prioritised attention.
+        </p>
+      </div>
     </div>
   );
 }

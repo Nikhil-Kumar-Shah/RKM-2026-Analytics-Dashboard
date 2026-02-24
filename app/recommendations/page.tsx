@@ -92,10 +92,19 @@ export default function Recommendations() {
     <div className="space-y-8 animate-in fade-in duration-500">
 
       {/* Title */}
-      <div className="space-y-2">
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 font-medium">
+          <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-0.5 rounded-full font-semibold">Action Plan</span>
+          <span>·</span>
+          <span>Data-Backed Interventions</span>
+        </div>
         <h1 className="text-4xl font-bold tracking-tight text-slate-900">Actionable Recommendations</h1>
         <p className="text-slate-500 max-w-4xl text-base leading-relaxed">
-          Based on the analysis of registration and attendance data, the following actions are recommended to improve overall participation and reduce no-shows in future events.
+          The following recommendations are derived directly from patterns identified in the
+          registration, attendance, and drop-off data. Each is prioritised by its potential
+          impact on overall attendance conversion. This section is intended to bridge the
+          analytical findings in this report with concrete, implementable decisions for
+          the Sportify Society operations team.
         </p>
       </div>
 
@@ -134,6 +143,36 @@ export default function Recommendations() {
 
           </div>
         ))}
+      </div>
+
+      {/* ── Next Steps Checklist ── */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="w-1 h-6 rounded-full bg-emerald-500 shrink-0" />
+          <h3 className="text-base font-bold text-slate-900">Immediate Next Steps</h3>
+        </div>
+        <p className="text-slate-500 text-sm mb-6 leading-relaxed max-w-3xl">
+          Before the next event cycle, the following actions should be assigned, owned, and
+          completed by the Sportify Society operations team:
+        </p>
+        <ul className="space-y-3">
+          {[
+            { done: false, action: `Assign an operations owner for ${worst} to lead a local diagnostic review.` },
+            { done: false, action: `Document the execution playbook from ${best} and circulate to all city leads.` },
+            { done: false, action: "Implement a 3-touch reminder sequence (72h / 24h / 2h) for all registrants." },
+            { done: false, action: "Add attendance rate as a tracked KPI in the post-event review template." },
+            { done: false, action: "Launch a short post-event survey targeting no-shows to capture drop-off reasons." },
+            { done: false, action: "Pilot QR-based check-in at 2 high-risk cities for accurate real-time attendance data." },
+          ].map((item, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <span className="w-4 h-4 rounded border-2 border-slate-300 shrink-0 mt-0.5" />
+              <p className="text-slate-600 text-sm leading-relaxed">{item.action}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 pt-5 border-t border-slate-100 text-xs text-slate-400 italic">
+          This report was prepared by Nikhil Kumar Shah for Sportify Society, IIT Madras BS · RKM 2026 · February 2026
+        </div>
       </div>
 
     </div>

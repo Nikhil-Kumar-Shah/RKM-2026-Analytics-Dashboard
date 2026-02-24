@@ -29,10 +29,20 @@ export default function DropOffAnalysis() {
     <div className="space-y-8 animate-in fade-in duration-500">
 
       {/* Section Title */}
-      <div className="space-y-2">
-        <h1 className="text-4xl font-bold tracking-tight text-slate-900">Drop-off and Conversion Analysis</h1>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 font-medium">
+          <span className="bg-red-50 text-red-600 border border-red-100 px-2.5 py-0.5 rounded-full font-semibold">Problem Diagnosis</span>
+          <span>·</span>
+          <span>Where Participants Are Lost</span>
+        </div>
+        <h1 className="text-4xl font-bold tracking-tight text-slate-900">Drop-off &amp; Conversion Analysis</h1>
         <p className="text-slate-500 max-w-4xl text-base leading-relaxed">
-          This section focuses on identifying where and how participant drop-offs occur across the registration-to-attendance journey.
+          This section functions as a diagnostic layer of the report. It zooms into the gap between
+          registration and attendance to identify <em>where</em> participants are lost and
+          <em>which cities</em> contribute most to the overall drop-off problem. Every registered
+          participant who did not attend represents an organisational cost and a missed opportunity
+          for community building. Understanding the shape and distribution of this attrition is the
+          first step toward reducing it.
         </p>
       </div>
 
@@ -44,9 +54,14 @@ export default function DropOffAnalysis() {
         <CardContent>
           <FunnelChart registered={metrics.totalRegistrations} attended={metrics.totalAttended} />
           <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-            The funnel emphasises the scale of participant drop-off and provides a high-level view of overall conversion efficiency. Of{" "}
+            The funnel communicates the scale of the conversion problem in the most direct terms.
+            Of{" "}
             <strong>{metrics.totalRegistrations.toLocaleString()}</strong> registered participants,{" "}
-            <strong>{metrics.totalAttended.toLocaleString()}</strong> attended — a no-show rate of <strong>{noShowPct}%</strong>.
+            <strong>{metrics.totalAttended.toLocaleString()}</strong> attended — a no-show rate of{" "}
+            <strong>{noShowPct}%</strong>, representing{" "}
+            <strong>{noShowTotal.toLocaleString()}</strong> absent participants. This is not
+            an edge case — it represents a structural gap between participant intent and
+            participant follow-through that requires deliberate operational design to close.
           </p>
         </CardContent>
       </Card>
@@ -127,14 +142,30 @@ export default function DropOffAnalysis() {
 
       {/* Summary Text */}
       <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900 mb-3">Summary</h3>
-        <p className="text-slate-600 text-sm leading-relaxed">
-          Overall, the data shows that participant drop-off is not uniform across cities. A small number of cities contribute disproportionately to total no-shows, indicating that targeted, city-specific strategies are likely to be more effective than one-size-fits-all interventions.
-          {" "}<strong>{metrics.worstCity?.city}</strong> has the highest no-show rate at{" "}
-          <strong>{metrics.worstCity?.noShowRate.toFixed(1)}%</strong>, while{" "}
-          <strong>{metrics.bestCity?.city}</strong> leads with an attendance rate of{" "}
-          <strong>{metrics.bestCity?.attendanceRate.toFixed(1)}%</strong>.
+        <div className="flex items-center gap-2 mb-4">
+          <span className="w-1 h-6 rounded-full bg-red-400 shrink-0" />
+          <h3 className="text-base font-bold text-slate-900">Diagnostic Conclusion</h3>
+        </div>
+        <p className="text-slate-600 text-sm leading-relaxed max-w-4xl">
+          The data is unambiguous: participant drop-off is <strong>not uniformly distributed</strong>
+          across cities. A small number of cities contribute disproportionately to total no-shows,
+          while a few demonstrate that high conversion is achievable under the same national event
+          framework. This is critical evidence that the issue is not with national event design,
+          but with <strong>city-level execution quality</strong>.
         </p>
+        <p className="text-slate-600 text-sm leading-relaxed max-w-4xl mt-3">
+          <strong>{metrics.worstCity?.city}</strong> carries the highest no-show burden at{" "}
+          <strong>{metrics.worstCity?.noShowRate.toFixed(1)}%</strong>, while{" "}
+          <strong>{metrics.bestCity?.city}</strong> demonstrates what strong execution looks like at{" "}
+          <strong>{metrics.bestCity?.attendanceRate.toFixed(1)}%</strong> attendance.
+          The spread between them — <strong>{((metrics.bestCity?.attendanceRate ?? 0) - (metrics.worstCity?.attendanceRate ?? 0)).toFixed(1)} percentage points</strong> —
+          is fully recoverable through operational improvements. Targeted, city-specific
+          retention strategies are significantly more likely to succeed than any generalised
+          national-level intervention.
+        </p>
+        <div className="mt-5 pt-5 border-t border-slate-100 text-xs text-slate-400">
+          Recommended next step: see the <span className="font-semibold text-slate-500">Recommendations</span> section for specific, data-backed interventions for priority cities.
+        </div>
       </div>
 
     </div>

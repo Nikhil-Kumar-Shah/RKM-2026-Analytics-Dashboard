@@ -54,10 +54,24 @@ export default function Methodology() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
 
+      {/* Section Badge */}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 border border-slate-200 rounded-full px-3 py-1 font-medium">Appendix</span>
+        <span className="text-slate-300">·</span>
+        <span className="text-slate-500">Report Methodology &amp; Data Integrity</span>
+      </div>
+
       {/* Title */}
-      <div className="space-y-2">
+      <div className="space-y-3">
         <h1 className="text-4xl font-bold tracking-tight text-slate-900">Data &amp; Methodology</h1>
-        <p className="text-slate-500 max-w-3xl text-base">How the raw CSV data is ingested, cleaned, and transformed to produce every metric on this dashboard.</p>
+        <p className="text-slate-600 max-w-3xl text-base leading-relaxed">
+          This appendix documents how raw CSV exports from Google Forms were ingested, cleaned, and
+          transformed to produce every metric shown across this dashboard. Two primary data sources were
+          used — a central Registration dataset and eight city-level Attendance response files — which
+          were merged on a common email identifier after standardisation. All derived metrics are computed
+          at query time with no manual overrides; the figures on every page are reproducible from the
+          source CSVs linked in this appendix.
+        </p>
       </div>
 
       {/* Stat Cards */}
@@ -247,6 +261,71 @@ export default function Methodology() {
           </div>
           <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/60 text-[11px] text-slate-400 text-right">
             Showing {preview.length} of {data?.length.toLocaleString()} records · All personal data masked
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Metrics Definitions */}
+      <Card className="border-slate-100">
+        <CardHeader className="border-b border-slate-100 pb-4">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <ClipboardList className="w-4 h-4 text-violet-500" /> Metrics Definitions
+          </CardTitle>
+          <p className="text-sm text-slate-500 mt-1">
+            Formal definitions for every computed metric referenced in this dashboard.
+          </p>
+        </CardHeader>
+        <CardContent className="pt-5">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-100">
+                  {["Metric", "Definition", "Formula / Source"].map(h => (
+                    <th key={h} className="text-left py-2 px-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {[
+                  {
+                    metric: "Attendance Rate",
+                    definition: "Proportion of registered participants who were marked present at the city event.",
+                    formula: "Attended ÷ Registered × 100",
+                  },
+                  {
+                    metric: "No-show Rate",
+                    definition: "Proportion of registered participants who did not attend. Complement of Attendance Rate.",
+                    formula: "(Registered − Attended) ÷ Registered × 100",
+                  },
+                  {
+                    metric: "Conversion Gap",
+                    definition: "Percentage-point difference between a city's attendance rate and the cross-city average. Positive = above average.",
+                    formula: "City Rate − Mean(All City Rates)",
+                  },
+                  {
+                    metric: "Cross-city Variance (Spread)",
+                    definition: "The percentage-point range between the highest and lowest performing cities, used to quantify consistency of event execution.",
+                    formula: "Max(City Rate) − Min(City Rate)",
+                  },
+                  {
+                    metric: "Registration",
+                    definition: "A participant is considered \"registered\" if their email appears in the central Registration Dataset, regardless of attendance status.",
+                    formula: "COUNT(registration_dataset rows)",
+                  },
+                  {
+                    metric: "City Risk Level",
+                    definition: "A qualitative classification (High / Medium / Low) assigned per city based on its attendance rate relative to the 50% threshold.",
+                    formula: "Rate < 40% → High · 40–55% → Medium · > 55% → Low",
+                  },
+                ].map(({ metric, definition, formula }) => (
+                  <tr key={metric} className="hover:bg-slate-50">
+                    <td className="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">{metric}</td>
+                    <td className="py-3 px-3 text-slate-600 leading-snug">{definition}</td>
+                    <td className="py-3 px-3 font-mono text-[11px] text-indigo-600 bg-indigo-50/40 rounded">{formula}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </CardContent>
       </Card>

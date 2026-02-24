@@ -45,12 +45,27 @@ export default function Overview() {
     <div className="space-y-8 animate-in fade-in duration-500">
 
       {/* ── Title ── */}
-      <div className="space-y-3">
+      <div className="space-y-4">
+        {/* Report metadata strip */}
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 font-medium">
+          <span className="bg-indigo-50 text-indigo-600 border border-indigo-100 px-2.5 py-0.5 rounded-full font-semibold">Executive Summary</span>
+          <span>·</span>
+          <span>Sportify Rashtriya Khel Mahotsav 2026</span>
+          <span>·</span>
+          <span>February 2026</span>
+          <span>·</span>
+          <span>8 Cities</span>
+        </div>
         <h1 className="text-4xl font-bold tracking-tight text-slate-900">
-          RKM 2026 Registration &amp; Attendance Analysis
+          RKM 2026 Registration &amp; Attendance
+          <span className="block text-2xl font-semibold text-slate-500 mt-1">Executive Summary</span>
         </h1>
         <p className="text-slate-500 max-w-4xl text-base leading-relaxed">
-          This report provides a consolidated analysis of registration and attendance data across multiple cities for the RKM 2026 program. The objective is to evaluate overall participation performance, identify city-wise variations, and highlight key areas for improvement.
+          This report provides a consolidated analysis of registration and attendance data across all
+          eight cities for the Sportify Rashtriya Khel Mahotsav 2026. The objective is to evaluate
+          overall participation performance, identify city-wise variations in conversion from intent
+          to actual attendance, and surface key areas for operational improvement. Data has been
+          compiled from participant registration records and city-level attendance responses.
         </p>
       </div>
 
@@ -82,7 +97,11 @@ export default function Overview() {
           <CardContent>
             <RegistrationVsAttendanceChart data={metrics.cityStats} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              This chart compares the total number of registered participants against those who actually attended across each city. The gap between registrations and attendance highlights the scale of drop-offs and city-wise performance differences.
+              The gap between the two bars for each city directly represents the no-show volume.
+              Cities where the bars are nearly equal have achieved strong conversion; cities with
+              a wide gap represent the largest opportunities for improvement. Pay particular
+              attention to cities with high absolute registrations but low attendance — these
+              indicate strong initial interest that failed to convert.
             </p>
           </CardContent>
         </Card>
@@ -94,7 +113,11 @@ export default function Overview() {
           <CardContent>
             <AttendanceRateChart data={metrics.cityStats} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              Attendance rate varies significantly across cities, indicating that local factors such as outreach effectiveness, logistics, or scheduling may be influencing participant turnout.
+              Attendance rate — defined as attended ÷ registered — is the primary indicator of
+              event conversion effectiveness. A rate above 50% is considered a baseline benchmark;
+              cities exceeding 60% demonstrate strong operational execution. The spread of rates
+              across cities indicates that local factors — outreach strategy, venue quality,
+              scheduling, or volunteer engagement — significantly influence outcomes.
             </p>
           </CardContent>
         </Card>
@@ -102,32 +125,56 @@ export default function Overview() {
 
       {/* ── Key Findings ── */}
       <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h3 className="text-lg font-bold text-slate-900 mb-5">Key Findings</h3>
-        <ul className="space-y-4">
+        <div className="flex items-center gap-2 mb-5">
+          <span className="w-1 h-6 rounded-full bg-indigo-500 shrink-0" />
+          <h3 className="text-lg font-bold text-slate-900">Key Summary Findings</h3>
+        </div>
+        <p className="text-slate-500 text-sm mb-6 leading-relaxed max-w-3xl">
+          The following findings emerge from the aggregated registration and attendance records
+          across all eight RKM 2026 cities. These form the basis for deeper analysis in
+          subsequent sections of this report.
+        </p>
+        <ul className="space-y-5">
           {[
             {
               color: "bg-indigo-500",
-              text: <>The overall attendance rate across all cities is <strong>{metrics.overallAttendanceRate.toFixed(1)}%</strong>, indicating that a significant portion of registered participants did not attend.</>,
+              label: "Overall Conversion",
+              text: <>The overall attendance rate across all cities is <strong>{metrics.overallAttendanceRate.toFixed(1)}%</strong>. While registrations reflect strong initial intent, a meaningful share of participants did not ultimately attend — indicating a system-wide conversion challenge that warrants structured intervention.</>,
             },
             {
               color: "bg-emerald-500",
-              text: <><strong>{metrics.bestCity?.city}</strong> shows the highest conversion from registration to attendance, outperforming the overall average with a <strong>{metrics.bestCity?.attendanceRate.toFixed(1)}%</strong> attendance rate.</>,
+              label: "Top Performer",
+              text: <><strong>{metrics.bestCity?.city}</strong> achieved the highest attendance rate at <strong>{metrics.bestCity?.attendanceRate.toFixed(1)}%</strong>, outperforming the overall average by <strong>{(metrics.bestCity!.attendanceRate - metrics.overallAttendanceRate).toFixed(1)} percentage points</strong>. This city's approach serves as the performance benchmark for others.</>,
             },
             {
               color: "bg-red-500",
-              text: <><strong>{metrics.worstCity?.city}</strong> has the lowest attendance rate at <strong>{metrics.worstCity?.attendanceRate.toFixed(1)}%</strong>, suggesting potential operational or engagement issues.</>,
+              label: "Priority City",
+              text: <><strong>{metrics.worstCity?.city}</strong> recorded the lowest attendance rate at <strong>{metrics.worstCity?.attendanceRate.toFixed(1)}%</strong>. This gap relative to the overall average suggests potential operational, logistical, or engagement issues that need to be diagnosed and addressed before the next event cycle.</>,
             },
             {
               color: "bg-amber-500",
-              text: <>There is substantial variation in performance across cities, indicating opportunities for targeted, city-specific interventions.</>,
+              label: "Cross-city Variance",
+              text: <>There is a spread of <strong>{((metrics.bestCity?.attendanceRate ?? 0) - (metrics.worstCity?.attendanceRate ?? 0)).toFixed(1)} percentage points</strong> between the best and worst-performing cities — a significant range that confirms performance is highly location-dependent. A uniform national strategy is insufficient; city-specific interventions are required.</>,
+            },
+            {
+              color: "bg-violet-500",
+              label: "Scale of Event",
+              text: <><strong>{metrics.totalRegistrations.toLocaleString()}</strong> participants registered and <strong>{metrics.totalAttended.toLocaleString()}</strong> attended across 8 cities — making RKM 2026 one of the largest Pan-India sports events organised by Sportify Society at IIT Madras BS.</>,
             },
           ].map((item, i) => (
             <li key={i} className="flex items-start gap-3">
-              <span className={`w-2 h-2 rounded-full ${item.color} mt-1.5 shrink-0`} />
-              <p className="text-slate-600 text-sm leading-relaxed">{item.text}</p>
+              <span className={`w-2 h-2 rounded-full ${item.color} mt-2 shrink-0`} />
+              <div>
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">{item.label} — </span>
+                <span className="text-slate-600 text-sm leading-relaxed">{item.text}</span>
+              </div>
             </li>
           ))}
         </ul>
+        <div className="mt-8 pt-5 border-t border-slate-100 text-xs text-slate-400">
+          For detailed city-level analysis, navigation to the <span className="font-semibold text-slate-500">City Deep-Dive</span> section.
+          For root cause analysis of drop-offs, see the <span className="font-semibold text-slate-500">Drop-off Analysis</span> section.
+        </div>
       </div>
 
     </div>
