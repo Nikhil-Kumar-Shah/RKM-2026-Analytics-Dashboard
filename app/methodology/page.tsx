@@ -10,6 +10,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Database, FileSpreadsheet, ClipboardList, Calendar, MapPin, Eye } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const CITY_EVENT_DATES: Record<string, string> = {
+  'Chennai':   '22 Feb 2026',
+  'Delhi':     '21 Feb 2026',
+  'Hyderabad': '22 Feb 2026',
+  'Jaipur':    '22 Feb 2026',
+  'Kolkata':   '22 Feb 2026',
+  'Lucknow':   '18 Feb 2026',
+  'Mumbai':    '21 Feb 2026',
+  'Patna':     '22 Feb 2026',
+};
+
 function maskEmail(email: string): string {
   if (!email) return "—";
   const at = email.indexOf("@");
@@ -180,7 +191,7 @@ export default function Methodology() {
                   {metrics.cityStats.map((cs: any) => (
                     <tr key={cs.city} className="hover:bg-slate-50">
                       <td className="py-2.5 px-3 font-medium text-slate-800">{cs.city}</td>
-                      <td className="py-2.5 px-3 text-slate-500">Feb 2026</td>
+                      <td className="py-2.5 px-3 text-slate-500">{CITY_EVENT_DATES[cs.city] ?? 'Feb 2026'}</td>
                       <td className="py-2.5 px-3 text-slate-700">{cs.registered}</td>
                       <td className="py-2.5 px-3 text-slate-700">{cs.attended}</td>
                       <td className="py-2.5 px-3">
