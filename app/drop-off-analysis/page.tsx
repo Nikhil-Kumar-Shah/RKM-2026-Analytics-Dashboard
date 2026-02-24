@@ -164,7 +164,7 @@ export default function DropOffAnalysis() {
           but with <strong>city-level execution quality</strong>.
         </p>
         <p className="text-slate-600 text-sm leading-relaxed max-w-4xl mt-3">
-          <strong>{metrics.worstCity?.city}</strong> carries the highest no-show burden at{" "}
+          <strong>{metrics.worstCity?.city}</strong> has the highest no-show rate at{" "}
           <strong>{metrics.worstCity?.noShowRate.toFixed(1)}%</strong>, while{" "}
           <strong>{metrics.bestCity?.city}</strong> demonstrates what strong execution looks like at{" "}
           <strong>{metrics.bestCity?.attendanceRate.toFixed(1)}%</strong> attendance.

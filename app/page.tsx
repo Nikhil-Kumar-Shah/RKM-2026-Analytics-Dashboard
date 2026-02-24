@@ -93,7 +93,7 @@ export default function Overview() {
           colorCls="bg-sky-50 border-sky-100" Icon={Trophy}
         />
         <StatCard
-          label="Worst Performing City"
+          label="City Needing Most Attention"
           value={metrics.worstCity?.city ?? "—"}
           sub={`${metrics.worstCity?.attendanceRate.toFixed(1)}%`}
           colorCls="bg-amber-50 border-amber-100" Icon={AlertCircle}
@@ -160,12 +160,12 @@ export default function Overview() {
             {
               color: "bg-red-500",
               label: "Priority City",
-              text: <><strong>{metrics.worstCity?.city}</strong> recorded the lowest attendance rate at <strong>{metrics.worstCity?.attendanceRate.toFixed(1)}%</strong>. This gap relative to the overall average suggests potential operational, logistical, or engagement issues that need to be diagnosed and addressed before the next event cycle.</>,
+              text: <><strong>{metrics.worstCity?.city}</strong> recorded the lowest attendance rate at <strong>{metrics.worstCity?.attendanceRate.toFixed(1)}%</strong>. This gap relative to the overall average highlights an opportunity to strengthen operational, logistical, and engagement strategies ahead of the next event cycle.</>,
             },
             {
               color: "bg-amber-500",
               label: "Cross-city Variance",
-              text: <>There is a spread of <strong>{((metrics.bestCity?.attendanceRate ?? 0) - (metrics.worstCity?.attendanceRate ?? 0)).toFixed(1)} percentage points</strong> between the best and worst-performing cities — a significant range that confirms performance is highly location-dependent. A uniform national strategy is insufficient; city-specific interventions are required.</>,
+              text: <>There is a spread of <strong>{((metrics.bestCity?.attendanceRate ?? 0) - (metrics.worstCity?.attendanceRate ?? 0)).toFixed(1)} percentage points</strong> between the highest and lowest-performing cities — a significant range that confirms performance is highly location-dependent. A uniform national strategy is insufficient; city-specific interventions are required.</>,
             },
             {
               color: "bg-violet-500",

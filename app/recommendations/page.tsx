@@ -66,7 +66,7 @@ export default function Recommendations() {
       explanation:
         `Conduct a focused review of logistics, venue accessibility, event timing, and local promotion strategies in the lowest-performing cities. Surveys and direct outreach to registered no-shows can provide actionable qualitative insights.`,
       dataBasis:
-        `City-wise comparisons reveal consistent underperformance in specific locations, particularly ${worst} (${worstRate}% attendance), relative to the overall average.`,
+        `City-wise comparisons reveal attendance gaps in specific locations, particularly ${worst} (${worstRate}% attendance), relative to the overall average.`,
     },
     {
       priority: "High",
@@ -166,7 +166,7 @@ export default function Recommendations() {
         </p>
         <ul className="space-y-3">
           {[
-            { done: false, action: `Assign an operations owner for ${worst} to lead a local diagnostic review.` },
+            { done: false, action: `Assign a dedicated operations owner for ${worst} to lead a local attendance review and improvement plan.` },
             { done: false, action: `Document the execution playbook from ${best} and circulate to all city leads.` },
             { done: false, action: "Implement a 3-touch reminder sequence (72h / 24h / 2h) for all registrants." },
             { done: false, action: "Add attendance rate as a tracked KPI in the post-event review template." },
