@@ -60,20 +60,21 @@ export default function Overview() {
           RKM 2026 Registration &amp; Attendance
           <span className="block text-2xl font-semibold text-slate-500 mt-1">Executive Summary</span>
         </h1>
-        <p className="text-slate-500 max-w-4xl text-base leading-relaxed">
-          This report provides a consolidated analysis of registration and attendance data across all
-          eight cities for the Sportify Rashtriya Khel Mahotsav 2026. The objective is to evaluate
-          overall participation performance, identify city-wise variations in conversion from intent
-          to actual attendance, and surface key areas for operational improvement. Data has been
-          compiled from participant registration records and city-level attendance responses.
+        <p className="text-slate-600 max-w-4xl text-base leading-relaxed">
+          Though registrations were strong across all eight cities, overall attendance conversion came
+          in at a moderate level — suggesting that strong initial intent did not fully translate into
+          physical participation. This report surfaces where, why, and by how much conversion fell
+          short, and provides a city-by-city breakdown to identify which locations excelled and which
+          need targeted intervention. Data is compiled from registration records and city-level
+          Google Forms attendance responses.
         </p>
       </div>
 
       {/* ── KPI Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <StatCard label="Total Registrations"   value={metrics.totalRegistrations.toLocaleString()} colorCls="bg-slate-50 border-slate-200"   Icon={Users} />
-        <StatCard label="Total Attended"         value={metrics.totalAttended.toLocaleString()}       colorCls="bg-indigo-50 border-indigo-100" Icon={UserCheck} />
-        <StatCard label="Overall Attendance Rate" value={`${metrics.overallAttendanceRate.toFixed(1)}%`} colorCls="bg-emerald-50 border-emerald-100" Icon={TrendingUp} />
+        <StatCard label="Total Registrations"   value={metrics.totalRegistrations.toLocaleString()} sub="Across 8 cities, Feb 2026" colorCls="bg-slate-50 border-slate-200"   Icon={Users} />
+        <StatCard label="Total Attended"         value={metrics.totalAttended.toLocaleString()}       sub={`${metrics.overallAttendanceRate.toFixed(1)}% of registrations`} colorCls="bg-indigo-50 border-indigo-100" Icon={UserCheck} />
+        <StatCard label="Overall Attendance Rate" value={`${metrics.overallAttendanceRate.toFixed(1)}%`} sub={metrics.overallAttendanceRate >= 60 ? "Strong — above 60% benchmark" : "Moderate — below 60% benchmark"} colorCls="bg-emerald-50 border-emerald-100" Icon={TrendingUp} />
         <StatCard
           label="Best Performing City"
           value={metrics.bestCity?.city ?? "—"}

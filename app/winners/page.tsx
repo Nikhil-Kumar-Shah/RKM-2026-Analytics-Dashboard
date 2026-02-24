@@ -179,11 +179,11 @@ export default function Winners() {
           </div>
         </div>
         <p className="text-slate-500 max-w-4xl text-base leading-relaxed">
-          The following records recognise the tournament winners from across all eight RKM 2026
-          cities. These individuals competed and won in the Cricket, Badminton, and Squash
-          tournaments organised as part of Sportify Rashtriya Khel Mahotsav 2026 — a Pan-India
-          sports series by Sportify Society, IIT Madras BS. Their participation and performance
-          represent the competitive spirit this event was designed to celebrate.
+          This section highlights the cities and individuals who delivered the strongest competitive
+          results across RKM 2026. Winners are drawn from cities that ran high-participation
+          tournaments in Cricket, Badminton, and Squash — making each title a product of both strong
+          local turnout and competitive performance. Records are listed exactly as captured in the
+          official results dataset; contact details are partially masked for privacy.
         </p>
       </div>
 

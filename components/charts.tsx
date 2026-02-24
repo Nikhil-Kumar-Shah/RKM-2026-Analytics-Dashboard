@@ -23,8 +23,8 @@ export function RegistrationVsAttendanceChart({ data }: { data: any[] }) {
         <YAxis axisLine={false} tickLine={false} tick={{ fill:'#64748b', fontSize:12 }} />
         <Tooltip cursor={{ fill:'rgba(99,102,241,.06)' }} contentStyle={TT} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ paddingTop:16, fontSize:13 }} />
-        <Bar dataKey="registered" name="Registered" fill={COLORS.dark}   radius={[4,4,0,0]} maxBarSize={32} />
-        <Bar dataKey="attended"   name="Attended"   fill={COLORS.primary} radius={[4,4,0,0]} maxBarSize={32} />
+        <Bar dataKey="registered" name="Registrations"    fill={COLORS.dark}   radius={[4,4,0,0]} maxBarSize={32} />
+        <Bar dataKey="attended"   name="Attendance Count" fill={COLORS.primary} radius={[4,4,0,0]} maxBarSize={32} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -64,7 +64,7 @@ export function NoShowRateChart({ data }: { data: any[] }) {
 }
 
 export function FunnelChart({ registered, attended }: { registered:number; attended:number }) {
-  const data = [{ name:'Registered', value:registered }, { name:'Attended', value:attended }, { name:'No-show', value:registered-attended }];
+  const data = [{ name:'Registrations', value:registered }, { name:'Attendance Count', value:attended }, { name:'No-show', value:registered-attended }];
   const fills = [COLORS.dark, COLORS.primary, COLORS.danger];
   return (
     <ResponsiveContainer width="100%" height={220}>
@@ -139,8 +139,8 @@ export function HouseBarChart({ data }: { data: any[] }) {
         <YAxis dataKey="house" type="category" axisLine={false} tickLine={false} tick={{ fill:'#475569', fontSize:12, fontWeight:600 }} width={94} />
         <Tooltip cursor={{ fill:'rgba(99,102,241,.06)' }} contentStyle={TT} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize:13 }} />
-        <Bar dataKey="registered" name="Registered" fill={COLORS.dark}   radius={[0,4,4,0]} maxBarSize={14} />
-        <Bar dataKey="attended"   name="Attended"   fill={COLORS.primary} radius={[0,4,4,0]} maxBarSize={14} />
+        <Bar dataKey="registered" name="Registrations"    fill={COLORS.dark}   radius={[0,4,4,0]} maxBarSize={14} />
+        <Bar dataKey="attended"   name="Attendance Count" fill={COLORS.primary} radius={[0,4,4,0]} maxBarSize={14} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -195,8 +195,8 @@ export function GenderAttendanceBarChart({ data }: { data: any[] }) {
         <YAxis axisLine={false} tickLine={false} tick={{ fill:'#64748b', fontSize:12 }} />
         <Tooltip cursor={{ fill:'rgba(99,102,241,.06)' }} contentStyle={TT} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize:13 }} />
-        <Bar dataKey="registered" name="Registered" fill={COLORS.dark}   radius={[4,4,0,0]} maxBarSize={44} />
-        <Bar dataKey="attended"   name="Attended"   fill={COLORS.primary} radius={[4,4,0,0]} maxBarSize={44} />
+        <Bar dataKey="registered" name="Registrations"    fill={COLORS.dark}   radius={[4,4,0,0]} maxBarSize={44} />
+        <Bar dataKey="attended"   name="Attendance Count" fill={COLORS.primary} radius={[4,4,0,4]} maxBarSize={44} />
       </BarChart>
     </ResponsiveContainer>
   );

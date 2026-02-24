@@ -104,6 +104,11 @@ export default function Methodology() {
               </li>
             </ul>
             <p>These datasets were merged using a common unique identifier (email address) to create a unified master dataset for analysis.</p>
+            <p className="bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-slate-700">
+              <strong>Merge logic:</strong> City attendance files were joined to the central Registration dataset on the participant’s email address, lowercased and trimmed on both sides.
+              <br /><br />
+              <strong>Attendance definition:</strong> A participant is counted as “Attended” if and only if their email appears in the corresponding city’s Google Forms attendance response file. No entry in the attendance file means the participant is classified as a No-show, regardless of any other signal.
+            </p>
             <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 text-amber-800 text-xs">
               <strong>Note:</strong> Delhi uses a separate IITM-specific email column and is parsed with a dedicated handler.
             </div>
