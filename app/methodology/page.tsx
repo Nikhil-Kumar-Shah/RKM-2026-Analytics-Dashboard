@@ -4,10 +4,10 @@
 
 "use client"
 
-import React, { useMemo } from "react";
+import React from "react";
 import { useData } from "@/lib/use-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Database, FileSpreadsheet, ClipboardList, Calendar, MapPin, Eye } from "lucide-react";
+import { Database, FileSpreadsheet, ClipboardList, Calendar, MapPin } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const CITY_EVENT_DATES: Record<string, string> = {
@@ -20,15 +20,6 @@ const CITY_EVENT_DATES: Record<string, string> = {
   'Mumbai':    '21 Feb 2026',
   'Patna':     '22 Feb 2026',
 };
-
-function maskEmail(email: string): string {
-  if (!email) return "—";
-  const at = email.indexOf("@");
-  if (at < 0) return "****";
-  const local = email.slice(0, at);
-  const domain = email.slice(at + 1);
-  return `${local.slice(0, Math.min(4, local.length))}****@${domain}`;
-}
 
 function StatCard({ label, value, Icon, colorCls }: { label: string; value: string | number; Icon: React.ElementType; colorCls: string }) {
   return (
@@ -45,12 +36,7 @@ function StatCard({ label, value, Icon, colorCls }: { label: string; value: stri
 }
 
 export default function Methodology() {
-  const { data, metrics, isLoading } = useData();
-
-  const preview = useMemo(() => {
-    if (!data) return [];
-    return data.slice(0, 25);
-  }, [data]);
+  const { metrics, isLoading } = useData();
 
   if (isLoading || !metrics) {
     return (
@@ -209,85 +195,7 @@ export default function Methodology() {
 
       </div>
 
-      {/* Data Preview Table */}
-      <Card className="border-slate-100">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <div className="flex items-center gap-2">
-            <Eye className="w-4 h-4 text-indigo-500" />
-            <CardTitle className="text-base font-semibold">Preview of Cleaned Master Dataset</CardTitle>
-          </div>
-          <p className="text-sm text-slate-500 mt-1.5">
-            Showing first {preview.length} of{" "}
-            <strong className="text-slate-700">{data?.length.toLocaleString()}</strong> total records after cleaning and joining.
-            All emails are masked for privacy.
-          </p>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 border-b border-slate-100">
-                <tr>
-                  {["#","Name","Email","City","House","Sport","Gender","Status"].map(h => (
-                    <th key={h} className="text-left py-3 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-widest whitespace-nowrap">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50">
-                {preview.map((row: any, i: number) => (
-                  <tr key={i} className={`transition-colors hover:bg-indigo-50/30 ${
-                    row.isAttended ? "border-l-2 border-l-emerald-300" : "border-l-2 border-l-red-200"
-                  }`}>
-                    <td className="py-2.5 px-4 text-slate-400 text-xs tabular-nums">{i + 1}</td>
-                    <td className="py-2.5 px-4">
-                      <div className="flex items-center gap-2">
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${
-                          row.isAttended ? "bg-emerald-500" : "bg-slate-300"
-                        }`}>
-                          {(row.name || "?").charAt(0).toUpperCase()}
-                        </div>
-                        <span className="font-medium text-slate-900 max-w-[140px] truncate">{row.name || "—"}</span>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-4 text-[11px] text-slate-400 font-mono">{maskEmail(row.email)}</td>
-                    <td className="py-2.5 px-4">
-                      <span className="inline-flex items-center gap-1 text-xs text-slate-600">
-                        <MapPin className="w-3 h-3 text-slate-400" />{row.city}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-4">
-                      {row.house ? (
-                        <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                          {row.house}
-                        </span>
-                      ) : <span className="text-slate-300 text-xs">—</span>}
-                    </td>
-                    <td className="py-2.5 px-4">
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-                        row.sport === "Badminton" ? "bg-indigo-50 text-indigo-700 border-indigo-200" :
-                        row.sport === "Cricket"   ? "bg-sky-50 text-sky-700 border-sky-200" :
-                        "bg-violet-50 text-violet-700 border-violet-200"
-                      }`}>{row.sport || "—"}</span>
-                    </td>
-                    <td className="py-2.5 px-4 text-xs text-slate-500">{row.gender || "—"}</td>
-                    <td className="py-2.5 px-4">
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                        row.isAttended
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          : "bg-red-50 text-red-600 border-red-100"
-                      }`}>
-                        {row.isAttended ? "✓ Attended" : "✗ No-show"}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="px-4 py-3 border-t border-slate-100 bg-slate-50/60 text-[11px] text-slate-400 text-right">
-            Showing {preview.length} of {data?.length.toLocaleString()} records · All personal data masked
-          </div>
-        </CardContent>
-      </Card>
+      {/* Clean Master Dataset preview removed for privacy/security */}
 
       {/* Metrics Definitions */}
       <Card className="border-slate-100">

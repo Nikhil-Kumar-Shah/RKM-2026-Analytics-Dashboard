@@ -9,7 +9,7 @@ import { useData } from "@/lib/use-data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { FunnelChart, SportByCityChart } from "@/components/charts";
-import { MapPin, Search, Trophy, Medal } from "lucide-react";
+import { MapPin, Trophy, Medal } from "lucide-react";
 import type { WinnerRecord } from "@/app/api/data/route";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -93,31 +93,12 @@ function HouseBadge({ house }: { house: string }) {
   );
 }
 
-function maskEmail(email: string): string {
-  const at = email.indexOf("@");
-  if (at < 0) return "****";
-  const local = email.slice(0, at);
-  const domain = email.slice(at + 1);
-  const visible = local.slice(0, Math.min(4, local.length));
-  return `${visible}****@${domain}`;
-}
-
 function KpiCard({ label, value, colorCls }: { label: string; value: string | number; colorCls: string }) {
   return (
     <div className={`rounded-2xl p-5 border ${colorCls}`}>
       <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
       <p className="text-3xl font-bold text-slate-900 mt-1">{value}</p>
     </div>
-  );
-}
-
-function AttendedBadge({ attended }: { attended: boolean }) {
-  return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-      attended ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-red-50 text-red-600 border border-red-100"
-    }`}>
-      {attended ? "✓ Attended" : "✗ No-show"}
-    </span>
   );
 }
 
@@ -130,23 +111,16 @@ function SportBadge({ sport }: { sport: string }) {
   return <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium border ${map[sport] || "bg-slate-50 text-slate-600 border-slate-200"}`}>{sport || "—"}</span>;
 }
 
-const PAGE_SIZE = 20;
-
 export default function CityDeepDive() {
   const { data, metrics, isLoading } = useData();
   const [isPending, startTransition] = useTransition();
   const [selectedCity, setSelectedCity] = useState("");
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "attended" | "noshow">("all");
-  const [page, setPage] = useState(1);
 
   useEffect(() => {
     if (metrics && metrics.cityStats.length > 0 && !selectedCity) {
       setSelectedCity(metrics.cityStats[0].city);
     }
   }, [metrics, selectedCity]);
-
-  useEffect(() => { setPage(1); }, [selectedCity, search, statusFilter]);
 
   const cityStats    = useMemo(() => metrics?.cityStats.find((c: any) => c.city === selectedCity) ?? null, [metrics, selectedCity]);
   const cityData     = useMemo(() => (data ?? []).filter((d: any) => d.city === selectedCity), [data, selectedCity]);
@@ -164,15 +138,6 @@ export default function CityDeepDive() {
       .map(([house, v]) => ({ house, ...v, attendanceRate: v.registered > 0 ? (v.attended / v.registered) * 100 : 0 }))
       .sort((a, b) => b.registered - a.registered);
   }, [cityData]);
-
-  const filtered  = useMemo(() =>
-    cityData
-      .filter(r => statusFilter === "all" || (statusFilter === "attended" ? r.isAttended : !r.isAttended))
-      .filter(r => !search || r.name?.toLowerCase().includes(search.toLowerCase()) || r.email?.toLowerCase().includes(search.toLowerCase()))
-  , [cityData, statusFilter, search]);
-
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-  const paged      = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   if (isLoading || !metrics) {
     return (
@@ -329,77 +294,7 @@ export default function CityDeepDive() {
             </Card>
           )}
 
-          {/* Participant Table */}
-          <Card className="border-slate-100">
-            <CardHeader className="border-b border-slate-100 pb-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <CardTitle className="text-base font-semibold">Participant-Level Details</CardTitle>
-                  <CardDescription>{filtered.length} of {cityData.length} participants · Page {page}/{totalPages || 1}</CardDescription>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                    {([
-                      ["all", "All"],
-                      ["attended", "Attended"],
-                      ["noshow", "No-show"],
-                    ] as const).map(([f, label]) => (
-                      <button key={f} onClick={() => startTransition(() => setStatusFilter(f))}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${statusFilter === f ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>
-                      {label}
-                    </button>
-                  ))}
-                  <div className="relative">
-                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-                    <input value={search} onChange={e => startTransition(() => setSearch(e.target.value))} placeholder="Search name / email…"
-                      className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 w-48" />
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-slate-50 border-b border-slate-100">
-                    <tr>
-                      {["ID","Name","City","House","Sport","Gender","Status"].map(h => (
-                        <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wide">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50">
-                    {paged.map((row, i) => (
-                      <tr key={row.email} className="hover:bg-indigo-50/20 transition-colors">
-                        <td className="px-4 py-3 text-slate-400 text-xs">{(page-1)*PAGE_SIZE + i + 1}</td>
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-slate-900">{row.name || "—"}</div>
-                          <div className="text-[11px] text-slate-400 font-mono mt-0.5 truncate max-w-[180px]">{maskEmail(row.email)}</div>
-                        </td>
-                        <td className="px-4 py-3 text-slate-600 text-xs">{row.city}</td>
-                        <td className="px-4 py-3"><HouseBadge house={row.house} /></td>
-                        <td className="px-4 py-3"><SportBadge sport={row.sport} /></td>
-                        <td className="px-4 py-3 text-slate-500 text-xs">{row.gender || "—"}</td>
-                        <td className="px-4 py-3"><AttendedBadge attended={row.isAttended} /></td>
-                      </tr>
-                    ))}
-                    {paged.length === 0 && (
-                      <tr><td colSpan={7} className="px-4 py-12 text-center text-slate-400">No records match your filters.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              {totalPages > 1 && (
-                <div className="flex items-center justify-between px-4 py-3 border-t border-slate-100 bg-slate-50/50">
-                  <p className="text-xs text-slate-500">Page {page} of {totalPages} · {filtered.length} records</p>
-                  <div className="flex gap-2">
-                    <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1}
-                      className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg disabled:opacity-40 hover:bg-slate-50">← Prev</button>
-                    <button onClick={() => setPage(p => Math.min(totalPages, p+1))} disabled={page===totalPages}
-                      className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg disabled:opacity-40 hover:bg-slate-50">Next →</button>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {/* Participant-Level Details table removed for privacy/security */}
 
           {/* Insight Text Block */}
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
