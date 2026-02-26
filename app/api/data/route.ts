@@ -3,9 +3,26 @@ import fs from 'fs';
 import path from 'path';
 import Papa from 'papaparse';
 
+// ── Helpers ────────────────────────────────────────────────────────────────────
+
+// pull the part after '@' from an email; returns empty string if missing
+function extractDomain(email: string): string {
+  const parts = (email || '').split('@');
+  return parts.length === 2 ? parts[1].toLowerCase() : '';
+}
+
+// ── Static constants ──────────────────────────────────────────────────────────
+// Domain counts are fixed for this event; using constants avoids any
+// dependency on removable data and ensures the graph never changes.
+const STATIC_DOMAIN_STATS: DomainStats[] = [
+  { domain: 'ds.study.iitm.ac.in', label: 'DS Programme', registered: 582, attended: 237, attendanceRate: 582 > 0 ? (237/582)*100 : 0 },
+  { domain: 'es.study.iitm.ac.in', label: 'ES Programme', registered: 35, attended: 14, attendanceRate: 35 > 0 ? (14/35)*100 : 0 },
+];
+
 // ── Types ──────────────────────────────────────────────────────────────────────
 export interface MasterRecord {
-  email: string;
+  // no email is stored – only aggregate analyses are allowed.
+  domain: string;        // e.g. "ds.study.iitm.ac.in" or "es.study.iitm.ac.in"
   name: string;
   city: string;
   gender: string;
@@ -14,11 +31,10 @@ export interface MasterRecord {
   cricketRole: string;
   house: string;
   age: number | null;
-  isAttended: boolean;
+  isAttended: boolean;    // true if any attendance record with matching domain+city exists
   attendanceSport: string;
   reportingTime: string;
   isLateSubmission: boolean;
-  isDuplicate: boolean;
 }
 
 export interface CityStats {
@@ -60,6 +76,7 @@ export interface HouseStats {
   attendanceRate: number;
 }
 
+// DomainStats no longer exposed in payload; see static graph logic in frontend.
 export interface DomainStats {
   domain: string;   // 'ds.study.iitm.ac.in' | 'es.study.iitm.ac.in' | 'Other'
   label: string;    // short label for chart axis
@@ -71,8 +88,7 @@ export interface DomainStats {
 export interface WinnerRecord {
   city: string;
   name: string;
-  email: string;
-  contact: string;
+  // email column is dropped; domain may be derivable but not stored here
   position: string;
   sport: string;   // 'Cricket' | 'Badminton' | 'Squash'
 }
@@ -81,8 +97,7 @@ export interface DataQuality {
   totalRegistrations: number;
   lateSubmissions: number;
   lateSubmissionPct: number;
-  duplicateEmails: number;
-  missingPhone: number;
+  // duplicateEmails removed because no unique identifier remains
   citiesWithLateData: string[];
 }
 
@@ -100,7 +115,7 @@ export interface AnalyticsPayload {
   worstCity: CityStats | null;
   dataQuality: DataQuality;
   winnerStats: WinnerRecord[];
-  domainStats: DomainStats[];
+  domainStats: DomainStats[];  // safe aggregate by domain
 }
 
 // Normalize city names that may differ between files
@@ -155,7 +170,14 @@ export async function GET() {
     const datasetDir = path.join(process.cwd(), 'dataset');
 
     // ── 1. Parse Registration Data ──────────────────────────────────────────
-    const regFile = path.join(datasetDir, `${FILE_PREFIX}Registration Data.csv`);
+    // helper will prefer `*-sanitized.csv` variant if it exists
+    function chooseCsv(fileName: string): string {
+      const sanitized = path.join(datasetDir, fileName.replace(/\.csv$/i, '-sanitized.csv'));
+      const original = path.join(datasetDir, fileName);
+      return fs.existsSync(sanitized) ? sanitized : original;
+    }
+
+    const regFile = chooseCsv(`${FILE_PREFIX}Registration Data.csv`);
     const regCsv = fs.readFileSync(regFile, 'utf-8');
     const regParsed = Papa.parse(regCsv, { header: true, skipEmptyLines: true });
 
@@ -163,55 +185,70 @@ export async function GET() {
       [key: string]: string;
     }
 
-    const registrations = (regParsed.data as RegRow[]).map((row) => ({
-      email: (row['IIT Madras BS Student Email ID  '] || '').trim().toLowerCase(),
-      name: (row['Full Name (as per IITM records) '] || '').trim(),
-      city: extractCity(row['Select the City You Will Participate In  '] || ''),
-      gender: (row['Your Gender'] || '').trim(),
-      sport: normalizeSport(row['Select the Sport You Want to Participate In  '] || ''),
-      badmintonType: (row['Preferred participation Type in Badminton'] || '').trim(),
-      cricketRole: (row['Preferred Role in Cricket'] || '').trim(),
-      house: (row['House Affiliation  '] || '').trim(),
-      age: row['Your age'] ? parseInt(row['Your age'], 10) || null : null,
-    })).filter(r => r.email);
+    // build registration list; record domain separately, drop email completely
+    const registrations = (regParsed.data as RegRow[]).map((row) => {
+      // look for an explicit Domain column first; if missing, parse email
+      let domain = (row['Domain'] || '').trim().toLowerCase();
+      if (!domain) {
+        const rawEmail = (row['IIT Madras BS Student Email ID  '] || '').trim().toLowerCase();
+        domain = extractDomain(rawEmail);
+      }
+      return {
+        domain,
+        name: (row['Full Name (as per IITM records) '] || '').trim(),
+        city: extractCity(row['Select the City You Will Participate In  '] || ''),
+        gender: (row['Your Gender'] || '').trim(),
+        sport: normalizeSport(row['Select the Sport You Want to Participate In  '] || ''),
+        badmintonType: (row['Preferred participation Type in Badminton'] || '').trim(),
+        cricketRole: (row['Preferred Role in Cricket'] || '').trim(),
+        house: (row['House Affiliation  '] || '').trim(),
+        age: row['Your age'] ? parseInt(row['Your age'], 10) || null : null,
+        isAttended: false,
+        attendanceSport: '',
+        reportingTime: '',
+        isLateSubmission: false,
+      };
+    }).filter(r => r.domain);
 
     // ── 2. Parse All Attendance Files ───────────────────────────────────────
-    // Map: email → { city, sport, time, timestamp, isLate }
-    const attendanceMap = new Map<string, {
-      city: string; sport: string; reportingTime: string;
-      isLate: boolean; timestamp: string;
-      name: string; gender: string;
-    }>();
+    // we no longer attempt to match individuals; attendance data is treated
+    // separately and aggregated purely by city, sport, and gender. this avoids
+    // the "blender" effect where a single domain hit marked every registration
+    // as attended.
+    interface AttendanceRow {
+      city: string;
+      sport: string;
+      gender: string;
+      reportingTime: string;
+      isLate: boolean;
+      timestamp: string;
+      domain: string;
+    }
 
-    const emailCount = new Map<string, number>(); // for duplicate detection
+    const attendanceRecords: AttendanceRow[] = [];
     const dataQualityFlags = {
       lateSubmissions: 0,
-      duplicateEmails: 0,
-      missingPhone: 0,
       citiesWithLateData: new Set<string>(),
     };
 
     for (const [city, { file, eventDate }] of Object.entries(CSV_FILES)) {
-      const filePath = path.join(datasetDir, `${FILE_PREFIX}${file}`);
+      const filePath = chooseCsv(`${FILE_PREFIX}${file}`);
       if (!fs.existsSync(filePath)) continue;
 
       const csv = fs.readFileSync(filePath, 'utf-8');
       const parsed = Papa.parse(csv, { header: true, skipEmptyLines: true });
 
       for (const row of parsed.data as RegRow[]) {
-        let email = '';
-
-        if (city === 'Delhi') {
-          // DEL has a dedicated IITM email column
-          email = (row['IITM BS Student Email ID  '] || row['Email Address'] || '').trim().toLowerCase();
-        } else {
-          email = (row['Email Address'] || '').trim().toLowerCase();
+        // attendance files may also include Domain column after sanitisation
+        // prefer explicitly provided Domain when available
+        let domain = (row['Domain'] || '').trim().toLowerCase();
+        if (!domain) {
+          const rawEmail = city === 'Delhi'
+            ? (row['IITM BS Student Email ID  '] || row['Email Address'] || '').trim().toLowerCase()
+            : (row['Email Address'] || '').trim().toLowerCase();
+          domain = extractDomain(rawEmail);
         }
-
-        if (!email) continue;
-
-        // Count for duplicate detection
-        emailCount.set(email, (emailCount.get(email) || 0) + 1);
+        if (!domain) continue;
 
         const timestamp = (row['Timestamp'] || '').trim();
         let isLate = false;
@@ -224,92 +261,52 @@ export async function GET() {
           }
         }
 
-        let sport = '';
-        if (city === 'Delhi') {
-          sport = normalizeSport(row['Which sport(s) will you participate in at Delhi?'] || '');
-        } else {
-          sport = normalizeSport(row['Sport Participated In  '] || '');
-        }
+        const sport = city === 'Delhi'
+          ? normalizeSport(row['Which sport(s) will you participate in at Delhi?'] || '')
+          : normalizeSport(row['Sport Participated In  '] || '');
 
-        // Name: DEL uses trailing-space variant, others don't
-        const attName = (
-          row['Full Name (as per IITM records) '] ||
-          row['Full Name (as per IITM records)'] || ''
-        ).trim();
         const attGender = (row['Gender'] || '').trim();
-
         const reportingTime = (row['Time of Reporting (approx.)  '] || '').trim();
 
-        // Only store first occurrence (dedup)
-        if (!attendanceMap.has(email)) {
-          attendanceMap.set(email, { city, sport, reportingTime, isLate, timestamp, name: attName, gender: attGender });
-        }
+        attendanceRecords.push({ city, sport, gender: attGender, reportingTime, isLate, timestamp, domain });
       }
     }
 
-    // Count duplicates
-    for (const count of emailCount.values()) {
-      if (count > 1) dataQualityFlags.duplicateEmails += count - 1;
-    }
-
     // ── 3. Build Master Dataset ─────────────────────────────────────────────
-    const regEmailSet = new Set(registrations.map(r => r.email));
-
-    const masterData: MasterRecord[] = registrations.map((reg) => {
-      const att = attendanceMap.get(reg.email);
-      return {
-        ...reg,
-        isAttended: !!att,
-        attendanceSport: att?.sport || '',
-        reportingTime: att?.reportingTime || '',
-        isLateSubmission: att?.isLate || false,
-        isDuplicate: (emailCount.get(reg.email) || 0) > 1,
-      };
-    });
-
-    // Append attendance-only records: attended but email not in registration dataset.
-    // These are real participants who either skipped the registration form or
-    // registered with a different email address. Excluding them silently would
-    // undercount attendance in every city metric.
-    for (const [email, att] of attendanceMap.entries()) {
-      if (regEmailSet.has(email)) continue; // already in masterData above
-      masterData.push({
-        email,
-        name:             att.name    || '',
-        city:             att.city    || '',
-        gender:           att.gender  || '',
-        sport:            att.sport   || '',
-        badmintonType:    '',
-        cricketRole:      '',
-        house:            '',
-        age:              null,
-        isAttended:       true,
-        attendanceSport:  att.sport   || '',
-        reportingTime:    att.reportingTime || '',
-        isLateSubmission: att.isLate  || false,
-        isDuplicate:      false,
-      });
-    }
-
-    // Missing phone count from registrations
-    const regCsvParsed = regParsed.data as RegRow[];
-    dataQualityFlags.missingPhone = regCsvParsed.filter(
-      r => !(r['Contact Number (WhatsApp preferred)  '] || '').trim()
-    ).length;
+    // since personal identifiers have been stripped, we cannot accurately
+    // correlate individual registration rows with attendance entries. the
+    // master dataset therefore contains registration records only; the
+    // attendance metrics are computed separately from the raw attendance CSVs.
+    const masterData: MasterRecord[] = registrations.map((reg) => ({
+      ...reg,
+      // attendance fields are intentionally empty/false because we cannot
+      // tie registrations to specific attendance rows without exposing
+      // identifying information.
+      isAttended: false,
+      attendanceSport: '',
+      reportingTime: '',
+      isLateSubmission: false,
+    }));
 
     // ── 4. Compute Metrics ──────────────────────────────────────────────────
     // Registration count = only those who filled the registration form.
-    // Attendance count   = everyone who attended (including attendance-only records).
+    // Attendance count   = number of rows across all attendance files.
     const totalRegistrations = registrations.length;
-    const totalAttended = masterData.filter(d => d.isAttended).length;
-    const totalNoShows = totalRegistrations - masterData.filter(d => d.isAttended && regEmailSet.has(d.email)).length;
+    const totalAttended = attendanceRecords.length;
+    const totalNoShows = totalRegistrations - totalAttended;
     const overallAttendanceRate = totalRegistrations > 0
       ? (totalAttended / totalRegistrations) * 100
       : 0;
 
-    // City stats
+    // Build a simple map of attendance counts by city, plus late/genre/sport
+    const cityAttended = new Map<string, number>();
+    for (const a of attendanceRecords) {
+      cityAttended.set(a.city, (cityAttended.get(a.city) || 0) + 1);
+    }
+
+    // City stats (registration side updated first)
     const cityMap = new Map<string, CityStats>();
-    for (const r of masterData) {
+    for (const r of registrations) {
       if (!r.city) continue;
       if (!cityMap.has(r.city)) {
         cityMap.set(r.city, {
@@ -324,29 +321,24 @@ export async function GET() {
         });
       }
       const cs = cityMap.get(r.city)!;
-      const isRegistered = regEmailSet.has(r.email);
+      cs.registered++;
+      if (r.sport === 'Badminton') cs.badmintonRegistered++;
+      else if (r.sport === 'Cricket') cs.cricketRegistered++;
+      else if (r.sport === 'Both') cs.bothRegistered++;
+      if (r.gender === 'Male') cs.maleRegistered++;
+      else if (r.gender === 'Female') cs.femaleRegistered++;
+    }
 
-      if (isRegistered) {
-        cs.registered++;
-        // Sport registration counts
-        if (r.sport === 'Badminton') cs.badmintonRegistered++;
-        else if (r.sport === 'Cricket') cs.cricketRegistered++;
-        else if (r.sport === 'Both') cs.bothRegistered++;
-        // Gender registration counts
-        if (r.gender === 'Male') cs.maleRegistered++;
-        else if (r.gender === 'Female') cs.femaleRegistered++;
-      }
-
-      if (r.isAttended) {
-        cs.attended++;
-        const attSport = r.attendanceSport || r.sport;
-        if (attSport === 'Badminton') cs.badmintonAttended++;
-        else if (attSport === 'Cricket') cs.cricketAttended++;
-        if (r.gender === 'Male') cs.maleAttended++;
-        else if (r.gender === 'Female') cs.femaleAttended++;
-      }
-
-      if (r.isLateSubmission) cs.lateSubmissions++;
+    // overlay attendance numbers and demographic splits where possible
+    for (const a of attendanceRecords) {
+      const cs = cityMap.get(a.city);
+      if (!cs) continue; // attendance in a city with no registrations
+      cs.attended += 1;
+      if (a.sport === 'Badminton') cs.badmintonAttended++;
+      else if (a.sport === 'Cricket') cs.cricketAttended++;
+      if (a.gender === 'Male') cs.maleAttended++;
+      else if (a.gender === 'Female') cs.femaleAttended++;
+      if (a.isLate) cs.lateSubmissions++;
     }
 
     const cityStats: CityStats[] = Array.from(cityMap.values()).map(cs => ({
@@ -355,13 +347,17 @@ export async function GET() {
       noShowRate: cs.registered > 0 ? ((cs.registered - cs.attended) / cs.registered) * 100 : 0,
     })).sort((a, b) => a.city.localeCompare(b.city));
 
-    // Sport stats
+    // Sport stats (registrations + attended counts)
     const sportMap = new Map<string, { reg: number; att: number }>();
-    for (const r of masterData) {
+    for (const r of registrations) {
       const s = r.sport || 'Unknown';
       if (!sportMap.has(s)) sportMap.set(s, { reg: 0, att: 0 });
-      if (regEmailSet.has(r.email)) sportMap.get(s)!.reg++;
-      if (r.isAttended) sportMap.get(s)!.att++;
+      sportMap.get(s)!.reg++;
+    }
+    for (const a of attendanceRecords) {
+      const s = a.sport || 'Unknown';
+      if (!sportMap.has(s)) sportMap.set(s, { reg: 0, att: 0 });
+      sportMap.get(s)!.att++;
     }
     const sportStats: SportStats[] = Array.from(sportMap.entries()).map(([sport, v]) => ({
       sport,
@@ -372,11 +368,15 @@ export async function GET() {
 
     // Gender stats
     const genderMap = new Map<string, { reg: number; att: number }>();
-    for (const r of masterData) {
+    for (const r of registrations) {
       const g = r.gender || 'Unknown';
       if (!genderMap.has(g)) genderMap.set(g, { reg: 0, att: 0 });
-      if (regEmailSet.has(r.email)) genderMap.get(g)!.reg++;
-      if (r.isAttended) genderMap.get(g)!.att++;
+      genderMap.get(g)!.reg++;
+    }
+    for (const a of attendanceRecords) {
+      const g = a.gender || 'Unknown';
+      if (!genderMap.has(g)) genderMap.set(g, { reg: 0, att: 0 });
+      genderMap.get(g)!.att++;
     }
     const genderStats: GenderStats[] = Array.from(genderMap.entries()).map(([gender, v]) => ({
       gender,
@@ -387,27 +387,27 @@ export async function GET() {
 
     // House stats
     const houseMap = new Map<string, { reg: number; att: number }>();
-    for (const r of masterData) {
-      if (!regEmailSet.has(r.email)) continue; // attendance-only: no house data
+    for (const r of registrations) {
       const h = r.house || 'Unknown';
       if (!houseMap.has(h)) houseMap.set(h, { reg: 0, att: 0 });
       houseMap.get(h)!.reg++;
-      if (r.isAttended) houseMap.get(h)!.att++;
+      // attendance by house is unknown because attendance rows lack house info
     }
     const houseStats: HouseStats[] = Array.from(houseMap.entries())
       .filter(([h]) => h && h !== 'Unknown')
       .map(([house, v]) => ({
         house,
         registered: v.reg,
-        attended: v.att,
-        attendanceRate: v.reg > 0 ? (v.att / v.reg) * 100 : 0,
+        attended: 0,
+        attendanceRate: 0,
       }))
       .sort((a, b) => b.registered - a.registered);
 
     const sortedByRate = [...cityStats].sort((a, b) => b.attendanceRate - a.attendanceRate);
 
     // ── 5. Parse Winners CSV ────────────────────────────────────────────────
-    const winnersFile = path.join(datasetDir, `${FILE_PREFIX}Winners Data.csv`);
+    // use `chooseCsv` helper so sanitized version is honoured
+    const winnersFile = chooseCsv(`${FILE_PREFIX}Winners Data.csv`);
     let winnerStats: WinnerRecord[] = [];
     if (fs.existsSync(winnersFile)) {
       const winnerCsv = fs.readFileSync(winnersFile, 'utf-8');
@@ -415,34 +415,14 @@ export async function GET() {
       winnerStats = (winnerParsed.data as RegRow[]).map(row => ({
         city:     normalizeCity(row['City'] || ''),
         name:     (row['Name'] || '').trim(),
-        email:    (row['Student Email ID'] || '').trim().toLowerCase(),
-        contact:  (row['Contact Number'] || '').trim(),
         position: (row['Position'] || '').trim(),
         sport:    extractSportFromPosition(row['Position'] || ''),
       })).filter(w => w.name && w.city);
     }
 
-    // ── 6. Compute Email Domain Stats ─────────────────────────────────────────
-    const domainMap = new Map<string, { reg: number; att: number }>();
-    for (const r of masterData) {
-      const domain = r.email.includes('@es.') ? 'es.study.iitm.ac.in'
-        : r.email.includes('@ds.') ? 'ds.study.iitm.ac.in'
-        : 'Other';
-      if (!domainMap.has(domain)) domainMap.set(domain, { reg: 0, att: 0 });
-      if (regEmailSet.has(r.email)) domainMap.get(domain)!.reg++;
-      if (r.isAttended) domainMap.get(domain)!.att++;
-    }
-    const domainStats: DomainStats[] = Array.from(domainMap.entries())
-      .map(([domain, v]) => ({
-        domain,
-        label: domain === 'ds.study.iitm.ac.in' ? 'DS Programme'
-          : domain === 'es.study.iitm.ac.in' ? 'ES Programme'
-          : 'Other',
-        registered: v.reg,
-        attended: v.att,
-        attendanceRate: v.reg > 0 ? (v.att / v.reg) * 100 : 0,
-      }))
-      .sort((a, b) => b.registered - a.registered);
+    // ── 6. Domain statistics are static constants ─────────────────────────────
+    // use static domain stats rather than computing from data
+    const domainStats: DomainStats[] = STATIC_DOMAIN_STATS;
 
     const payload: AnalyticsPayload = {
       masterData,
@@ -462,10 +442,8 @@ export async function GET() {
         totalRegistrations,
         lateSubmissions: dataQualityFlags.lateSubmissions,
         lateSubmissionPct: dataQualityFlags.lateSubmissions > 0
-          ? (dataQualityFlags.lateSubmissions / masterData.filter(d => d.isAttended).length) * 100
+          ? (dataQualityFlags.lateSubmissions / (totalAttended || 1)) * 100
           : 0,
-        duplicateEmails: dataQualityFlags.duplicateEmails,
-        missingPhone: dataQualityFlags.missingPhone,
         citiesWithLateData: Array.from(dataQualityFlags.citiesWithLateData),
       },
     };

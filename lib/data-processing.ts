@@ -1,8 +1,14 @@
 import Papa from 'papaparse';
 import { registrationDataCSV, attendanceDataCSV } from './data';
 
+// extract domain from email string
+function extractDomain(email: string): string {
+  const parts = (email || '').split('@');
+  return parts.length === 2 ? parts[1].toLowerCase() : '';
+}
+
 export interface RegistrationRecord {
-  id: string;
+  domain: string;
   name: string;
   city: string;
   gender: string;
@@ -10,13 +16,13 @@ export interface RegistrationRecord {
 }
 
 export interface AttendanceRecord {
-  id: string;
+  domain: string;
   city: string;
   attended: boolean;
 }
 
 export interface MasterRecord {
-  id: string;
+  domain: string;
   name: string;
   city: string;
   gender: string;
@@ -32,26 +38,27 @@ export function getMasterData(): MasterRecord[] {
   const attParsed = Papa.parse(attendanceDataCSV, { header: true, skipEmptyLines: true });
 
   const registrations: RegistrationRecord[] = regParsed.data.map((row: any) => ({
-    id: row['IIT Madras BS Student Email ID  ']?.trim() || '',
+    domain: extractDomain((row['IIT Madras BS Student Email ID  ']?.trim() || '').toLowerCase()),
     name: row['Full Name (as per IITM records) '] || '',
     city: row['Select the City You Will Participate In  ']?.split('–')[0]?.trim() || '',
     gender: row['Your Gender'] || '',
     sport: row['Select the Sport You Want to Participate In  '] || '',
-  })).filter(r => r.id);
+  })).filter(r => r.domain);
 
   const attendances: AttendanceRecord[] = attParsed.data.map((row: any) => ({
-    id: row['Email Address']?.trim() || '',
+    domain: extractDomain((row['Email Address']?.trim() || '').toLowerCase()),
     city: row['City']?.trim() || '',
     attended: true,
-  })).filter(r => r.id);
+  })).filter(r => r.domain);
 
-  const attendanceMap = new Map(attendances.map(a => [a.id, a]));
+  const attendanceMap = new Map(attendances.map(a => [`${a.domain}|${a.city}`, a]));
 
   const masterData: MasterRecord[] = registrations.map(reg => {
-    const att = attendanceMap.get(reg.id);
+    const key = `${reg.domain}|${reg.city}`;
+    const att = attendanceMap.get(key);
     const is_attended = !!att;
     return {
-      id: reg.id,
+      domain: reg.domain,
       name: reg.name,
       city: reg.city,
       gender: reg.gender,

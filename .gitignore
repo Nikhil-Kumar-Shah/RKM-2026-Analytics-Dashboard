@@ -5,3 +5,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# data export files may contain sensitive phone/email info
+# keep only sanitized versions in source control
+dataset/*.csv
+!dataset/*-sanitized.csv

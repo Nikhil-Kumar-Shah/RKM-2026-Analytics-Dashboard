@@ -155,17 +155,29 @@ export default function Overview() {
             {
               color: "bg-emerald-500",
               label: "Top Performer",
-              text: <><strong>{metrics.bestCity?.city}</strong> achieved the highest attendance rate at <strong>{metrics.bestCity?.attendanceRate.toFixed(1)}%</strong>, outperforming the overall average by <strong>{(metrics.bestCity!.attendanceRate - metrics.overallAttendanceRate).toFixed(1)} percentage points</strong>. This city's approach serves as the performance benchmark for others.</>,
+              text: metrics.bestCity ? (
+                <><strong>{metrics.bestCity.city}</strong> achieved the highest attendance rate at <strong>{metrics.bestCity.attendanceRate.toFixed(1)}%</strong>, outperforming the overall average by <strong>{(metrics.bestCity.attendanceRate - metrics.overallAttendanceRate).toFixed(1)} percentage points</strong>. This city's approach serves as the performance benchmark for others.</>
+              ) : (
+                <>No city data available to determine a top performer.</>
+              ),
             },
             {
               color: "bg-red-500",
               label: "Priority City",
-              text: <><strong>{metrics.worstCity?.city}</strong> recorded the lowest attendance rate at <strong>{metrics.worstCity?.attendanceRate.toFixed(1)}%</strong>. This gap relative to the overall average highlights an opportunity to strengthen operational, logistical, and engagement strategies ahead of the next event cycle.</>,
+              text: metrics.worstCity ? (
+                <><strong>{metrics.worstCity.city}</strong> recorded the lowest attendance rate at <strong>{metrics.worstCity.attendanceRate.toFixed(1)}%</strong>. This gap relative to the overall average highlights an opportunity to strengthen operational, logistical, and engagement strategies ahead of the next event cycle.</>
+              ) : (
+                <>No city data available to identify a priority city.</>
+              ),
             },
             {
               color: "bg-amber-500",
               label: "Cross-city Variance",
-              text: <>There is a spread of <strong>{((metrics.bestCity?.attendanceRate ?? 0) - (metrics.worstCity?.attendanceRate ?? 0)).toFixed(1)} percentage points</strong> between the highest and lowest-performing cities — a significant range that confirms performance is highly location-dependent. A uniform national strategy is insufficient; city-specific interventions are required.</>,
+              text: (metrics.bestCity && metrics.worstCity) ? (
+                <>There is a spread of <strong>{(metrics.bestCity.attendanceRate - metrics.worstCity.attendanceRate).toFixed(1)} percentage points</strong> between the highest and lowest-performing cities — a significant range that confirms performance is highly location-dependent. A uniform national strategy is insufficient; city-specific interventions are required.</>
+              ) : (
+                <>Not enough city data to compute cross-city variance.</>
+              ),
             },
             {
               color: "bg-violet-500",

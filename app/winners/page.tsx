@@ -8,6 +8,7 @@ import React, { useMemo } from "react";
 import { useData } from "@/lib/use-data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trophy, Medal, Users, Dumbbell } from "lucide-react";
+import { SportPieChart } from "@/components/charts";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { WinnerRecord } from "@/app/api/data/route";
 
@@ -75,7 +76,7 @@ function CityTrophyCard({ city, winners }: { city: string; winners: WinnerRecord
             </div>
             <div className="space-y-1.5 pl-1">
               {ws.map((w, i) => (
-                <div key={w.email + i} className="flex items-center gap-2">
+                <div key={`${w.name}-${i}`} className="flex items-center gap-2">
                   <Medal className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span className="text-sm font-medium text-slate-800">{w.name}</span>
                 </div>
@@ -183,6 +184,11 @@ export default function Winners() {
           colorCls="bg-orange-50 border-orange-100"
         />
       </div>
+      {cityGroups.length === 0 && (
+        <p className="text-center text-slate-500 mt-8">No winner data available in the dataset.</p>
+      )}
+
+
 
       {/* ── City Trophy Cards ── */}
       <div>

@@ -166,9 +166,14 @@ export default function DropOffAnalysis() {
         <p className="text-slate-600 text-sm leading-relaxed max-w-4xl mt-3">
           <strong>{metrics.worstCity?.city}</strong> has the highest no-show rate at{" "}
           <strong>{metrics.worstCity?.noShowRate.toFixed(1)}%</strong>, while{" "}
-          <strong>{metrics.bestCity?.city}</strong> demonstrates what strong execution looks like at{" "}
-          <strong>{metrics.bestCity?.attendanceRate.toFixed(1)}%</strong> attendance.
-          The spread between them — <strong>{((metrics.bestCity?.attendanceRate ?? 0) - (metrics.worstCity?.attendanceRate ?? 0)).toFixed(1)} percentage points</strong> —
+          {metrics.bestCity ? (
+            <><strong>{metrics.bestCity.city}</strong> demonstrates what strong execution looks like at <strong>{metrics.bestCity.attendanceRate.toFixed(1)}%</strong> attendance.</>
+          ) : (
+            <>No city data available for best-city example.</>
+          )}
+          The spread between them — <strong>{(metrics.bestCity && metrics.worstCity) ?
+            (metrics.bestCity.attendanceRate - metrics.worstCity.attendanceRate).toFixed(1) :
+            "—"} percentage points</strong> —
           is fully recoverable through operational improvements. Targeted, city-specific
           retention strategies are significantly more likely to succeed than any generalised
           national-level intervention.

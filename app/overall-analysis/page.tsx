@@ -128,9 +128,9 @@ export default function OverallAnalysis() {
         <h2 className="text-xl font-bold text-slate-800">3. House Affiliation Analysis</h2>
         <p className="text-slate-500 max-w-4xl text-sm leading-relaxed">
           Breaking participation down by IITM BS House affiliation reveals whether certain cohorts
-          drive disproportionate registration volume and whether that translates into proportional
-          attendance. Houses with strong registration but weak attendance suggest a leadership or
-          engagement gap within the house community.
+          drive disproportionate registration volume. Attendance cannot be determined per-house
+          because the attendance CSV does not include house information (personal identifiers
+          were removed for privacy), so the chart below reflects registrations only.
         </p>
       </div>
 
@@ -141,10 +141,9 @@ export default function OverallAnalysis() {
         <CardContent>
           <HouseBarChart data={metrics.houseStats as any[]} />
           <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              Houses with near-equal bars demonstrate strong community engagement — their
-              registration intent is matched by actual attendance discipline. Houses with
-              large registration-to-attendance gaps may benefit from house-level accountability
-              systems, such as house captains who track and remind registered members.
+            The bars below show registrations by house; attendance figures are not available
+            at this level due to privacy restrictions on the attendance data. Interpret the
+            registration volume as indicative of house interest rather than realised turnout.
           </p>
         </CardContent>
       </Card>
@@ -206,8 +205,8 @@ export default function OverallAnalysis() {
         ))}
       </div>
 
-      {/* Domain charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Domain chart (static programme split) */}
+      <div className="grid grid-cols-1 gap-6">
         <Card className="border-slate-100">
           <CardHeader>
             <CardTitle className="text-base font-semibold">
@@ -217,23 +216,9 @@ export default function OverallAnalysis() {
           <CardContent>
             <DomainComparisonChart data={metrics.domainStats as any[]} />
             <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              This chart compares the absolute count of registered and attending participants
-              from each email domain. The gap between bars indicates the no-show volume per cohort.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-slate-100">
-          <CardHeader>
-            <CardTitle className="text-base font-semibold">
-              Attendance Rate by Programme
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DomainAttendanceRateChart data={metrics.domainStats as any[]} />
-            <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-              The attendance conversion rate of each programme reveals which cohort shows higher
-              engagement — useful for targeted outreach planning in future events.
+              This chart shows a fixed snapshot of registrations and attendance by
+              programme cohort. Since the underlying data does not change, the graph
+              is deterministic and serves solely as a high‑level privacy‑safe summary.
             </p>
           </CardContent>
         </Card>

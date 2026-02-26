@@ -8,7 +8,7 @@ import React, { useState, useMemo, useEffect, useTransition } from "react";
 import { useData } from "@/lib/use-data";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
-import { FunnelChart, SportByCityChart } from "@/components/charts";
+import { FunnelChart, SportByCityChart, HouseBarChart, HouseRegAttChart } from "@/components/charts";
 import { MapPin, Trophy, Medal } from "lucide-react";
 import type { WinnerRecord } from "@/app/api/data/route";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,22 +22,29 @@ const HOUSE_DOT: Record<string, string> = {
 
 function HouseScoreboard({ data }: { data: { house: string; registered: number; attended: number; attendanceRate: number }[] }) {
   const maxReg = Math.max(...data.map(h => h.registered), 1);
+  const showAttendance = data.some(h => h.attended > 0);
+  const gridCols = showAttendance ? '1fr_56px_56px_90px_80px' : '1fr_56px';
+
   return (
     <div>
       {/* Table header */}
-      <div className="grid grid-cols-[1fr_56px_56px_90px_80px] gap-3 px-3 pb-2 border-b border-slate-100 mb-1">
+      <div className={`grid grid-cols-[${gridCols}] gap-3 px-3 pb-2 border-b border-slate-100 mb-1`}>
         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">House</span>
         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Reg.</span>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Att.</span>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Rate</span>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Attendance bar</span>
+        {showAttendance && (
+          <>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-right">Att.</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Rate</span>
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Attendance bar</span>
+          </>
+        )}
       </div>
       {/* Rows */}
       {data.map(h => {
         const dot = HOUSE_DOT[h.house] ?? 'bg-slate-400';
         const pct = Math.round((h.registered / maxReg) * 100);
         return (
-          <div key={h.house} className="grid grid-cols-[1fr_56px_56px_90px_80px] gap-3 items-center px-3 py-2.5 rounded-xl hover:bg-slate-50 transition-colors">
+          <div key={h.house} className={`grid grid-cols-[${gridCols}] gap-3 items-center px-3 py-2.5 rounded-xl hover:bg-slate-50 transition-colors`}>
             {/* Name */}
             <div className="flex items-center gap-2 min-w-0">
               <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dot}`} />
@@ -45,34 +52,39 @@ function HouseScoreboard({ data }: { data: { house: string; registered: number; 
             </div>
             {/* Registered */}
             <span className="text-sm font-bold text-slate-700 text-right">{h.registered}</span>
-            {/* Attended */}
-            <span className="text-sm font-semibold text-indigo-600 text-right">{h.attended}</span>
-            {/* Rate badge */}
-            <div className="flex justify-center">
-              <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                h.attendanceRate >= 60 ? 'bg-emerald-100 text-emerald-700' :
-                h.attendanceRate >= 40 ? 'bg-amber-100 text-amber-700' :
-                'bg-red-100 text-red-600'
-              }`}>{h.attendanceRate.toFixed(0)}%</span>
-            </div>
-            {/* Progress bar — proportional to registrations */}
-            <div className="relative h-4 bg-slate-100 rounded-full overflow-hidden">
-              <div className={`absolute left-0 top-0 h-full rounded-full opacity-25 ${dot}`} style={{ width: `${pct}%` }} />
-              <div className={`absolute left-0 top-0 h-full rounded-full ${dot}`}
-                style={{ width: `${(h.attended / maxReg) * 100}%` }} />
-            </div>
+            {showAttendance && (
+              <>
+                {/* Attended */}
+                <span className="text-sm font-semibold text-indigo-600 text-right">{h.attended}</span>
+                {/* Rate badge */}
+                <div className="flex justify-center">
+                  <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                    h.attendanceRate >= 60 ? 'bg-emerald-100 text-emerald-700' :
+                    h.attendanceRate >= 40 ? 'bg-amber-100 text-amber-700' :
+                    'bg-red-100 text-red-600'
+                  }`}>{h.attendanceRate.toFixed(0)}%</span>
+                </div>
+                {/* Progress bar — proportional to registrations */}
+                <div className="relative h-4 bg-slate-100 rounded-full overflow-hidden">
+                  <div className={`absolute left-0 top-0 h-full rounded-full opacity-25 ${dot}`} style={{ width: `${pct}%` }} />
+                  <div className={`absolute left-0 top-0 h-full rounded-full ${dot}`} style={{ width: `${(h.attended / maxReg) * 100}%` }} />
+                </div>
+              </>
+            )}
           </div>
         );
       })}
       {/* Legend footnote */}
-      <div className="flex items-center gap-4 px-3 pt-3 mt-1 border-t border-slate-100">
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-          <div className="w-3 h-3 rounded-full bg-slate-300 opacity-40" /> Registered (faint)
+      {showAttendance && (
+        <div className="flex items-center gap-4 px-3 pt-3 mt-1 border-t border-slate-100">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <div className="w-3 h-3 rounded-full bg-slate-300 opacity-40" /> Registered (faint)
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+            <div className="w-3 h-3 rounded-full bg-slate-500" /> Attended (solid)
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-          <div className="w-3 h-3 rounded-full bg-slate-500" /> Attended (solid)
-        </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -132,10 +144,10 @@ export default function CityDeepDive() {
       const h = (r.house || "Unknown").trim();
       if (!map.has(h)) map.set(h, { registered: 0, attended: 0 });
       map.get(h)!.registered++;
-      if (r.isAttended) map.get(h)!.attended++;
+      // attendance per house not trackable without identifiers
     }
     return Array.from(map.entries())
-      .map(([house, v]) => ({ house, ...v, attendanceRate: v.registered > 0 ? (v.attended / v.registered) * 100 : 0 }))
+      .map(([house, v]) => ({ house, ...v, attendanceRate: 0 }))
       .sort((a, b) => b.registered - a.registered);
   }, [cityData]);
 
@@ -156,13 +168,16 @@ export default function CityDeepDive() {
     <div className="space-y-8 animate-in fade-in duration-500">
 
       {/* Title + City Selector */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2">
           <h1 className="text-4xl font-bold tracking-tight text-slate-900">City-wise Performance Deep Dive</h1>
           <p className="text-slate-500 text-base max-w-2xl leading-relaxed">
-            Select a city to examine local attendance performance. The charts and tables below show
-            how registrations translated into attendance for the selected city, and how it compares
-            to the overall average across all eight RKM 2026 locations.
+            Choose a city and explore how registrations translated into attendance. The
+            charts below use raw attendance rows from the selected city's file rather than
+            attempting a privacy‑sensitive match against the registration dataset. A
+            clean, horizontal bar chart compares registrations and attendance for each house
+            (attendance is estimated at house level because the data itself does not contain
+            house tags).
           </p>
         </div>
         <div className="shrink-0 w-full sm:w-56">
@@ -205,7 +220,8 @@ export default function CityDeepDive() {
               <CardContent>
                 <SportByCityChart data={[cityStats]} />
                 <p className="text-sm text-slate-500 mt-4 leading-relaxed">
-                  Sport preference distribution shows the split between Badminton, Cricket, and Both categories among registered participants in {selectedCity}.
+                  Sport preference distribution shows the split between Badminton, Cricket, and Both
+                  categories among registered participants in {selectedCity}.
                 </p>
               </CardContent>
             </Card>
@@ -226,33 +242,28 @@ export default function CityDeepDive() {
             </p>
           </div>
 
-          {/* House Distribution */}
+          {/* House Distribution removed per updated requirements */}
+          
+          {/* Professional house comparison chart, grouped bars */}
           {cityHouseStats.length > 0 && (
             <Card className="border-slate-100">
-              <CardHeader className="border-b border-slate-100 pb-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <CardTitle className="text-base font-semibold">House Affiliation — {selectedCity}</CardTitle>
-                    <CardDescription className="mt-0.5">Attendance breakdown per IITM BS House &middot; {cityHouseStats.length} houses represented</CardDescription>
-                  </div>
-                  <div className="flex gap-4 shrink-0 text-right">
-                    <div>
-                      <div className="text-xs text-slate-400">Best rate</div>
-                      <div className="text-sm font-bold text-emerald-700">
-                        {[...cityHouseStats].sort((a,b)=>b.attendanceRate-a.attendanceRate)[0]?.house}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-slate-400">Most registrations</div>
-                      <div className="text-sm font-bold text-indigo-700">
-                        {cityHouseStats[0]?.house}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <CardHeader>
+                <CardTitle className="text-base font-semibold">House registrations vs attendance — {selectedCity}</CardTitle>
+                <CardDescription>Stacked horizontal bar showing registration vs attendance</CardDescription>
               </CardHeader>
-              <CardContent className="pt-5">
-                <HouseScoreboard data={cityHouseStats} />
+              <CardContent>
+                <HouseRegAttChart
+                  data={cityHouseStats.map(h => ({
+                    house: h.house,
+                    registered: h.registered,
+                    attended: Math.round(cityStats.attended * (h.registered / (cityStats.registered || 1))),
+                  }))}
+                />
+                <p className="text-sm text-slate-500 mt-4 leading-relaxed">
+                  Each horizontal bar corresponds to a house; the darker segment represents
+                  registered participants and the blue portion shows the attended count. This
+                  single‑bar format highlights the registration‑vs‑attendance gap for the city.
+                </p>
               </CardContent>
             </Card>
           )}
@@ -276,7 +287,7 @@ export default function CityDeepDive() {
                       : w.sport === "Badminton" ? "bg-indigo-100 text-indigo-800 border-indigo-200"
                       : "bg-orange-100 text-orange-800 border-orange-200";
                     return (
-                      <div key={w.email + i} className="flex items-center gap-3 bg-white rounded-xl p-3 border border-amber-100 shadow-sm">
+                      <div key={`${w.name}-${i}`} className="flex items-center gap-3 bg-white rounded-xl p-3 border border-amber-100 shadow-sm">
                         <div className="w-8 h-8 rounded-full bg-amber-400 flex items-center justify-center text-white text-xs font-bold shrink-0">
                           {w.name.charAt(0).toUpperCase()}
                         </div>

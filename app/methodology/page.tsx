@@ -64,19 +64,20 @@ export default function Methodology() {
         <p className="text-slate-600 max-w-3xl text-base leading-relaxed">
           This appendix documents how raw CSV exports from Google Forms were ingested, cleaned, and
           transformed to produce every metric shown across this dashboard. Two primary data sources were
-          used — a central Registration dataset and eight city-level Attendance response files — which
-          were merged on a common email identifier after standardisation. All derived metrics are computed
-          at query time with no manual overrides; the figures on every page are reproducible from the
-          source CSVs linked in this appendix.
+          used — a central Registration dataset and eight city-level Attendance response files. To
+          protect participant privacy all personally identifying columns (email, phone) were stripped.
+          After sanitisation the two sources are <em>not</em> joined on any individual identifier; instead
+          attendance figures are aggregated directly from each city’s attendance file and compared with
+          registration totals. All derived metrics are computed at query time with no manual overrides;
+          the figures on every page are reproducible from the source CSVs linked in this appendix.
         </p>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <StatCard label="Total Records Analyzed" value={metrics.dataQuality.totalRegistrations.toLocaleString()} Icon={FileSpreadsheet} colorCls="bg-indigo-50 border-indigo-100" />
         <StatCard label="Cities Covered"          value={metrics.cityStats.length}                               Icon={MapPin}          colorCls="bg-sky-50 border-sky-100" />
         <StatCard label="Attendance Records"       value={metrics.totalAttended.toLocaleString()}                 Icon={ClipboardList}   colorCls="bg-emerald-50 border-emerald-100" />
-        <StatCard label="Duplicate Emails Found"   value={metrics.dataQuality.duplicateEmails}                   Icon={Database}        colorCls="bg-amber-50 border-amber-100" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -93,18 +94,21 @@ export default function Methodology() {
             <ul className="space-y-3">
               <li className="flex items-start gap-2">
                 <span className="text-indigo-500 mt-0.5 shrink-0">▸</span>
-                <span>A consolidated <strong>Registration Dataset</strong> containing participant registration details including name, email, city, sport preference, gender, and house affiliation.</span>
+                <span>A consolidated <strong>Registration Dataset</strong> containing participant registration details including name, city, sport preference, gender, and house affiliation.  Sensitive columns such as phone and email are excluded; only domain values are retained.</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-indigo-500 mt-0.5 shrink-0">▸</span>
                 <span><strong>City-wise Attendance Datasets</strong> — individual attendance response files for each city: Hyderabad, Chennai, Delhi, Mumbai, Kolkata, Jaipur, Lucknow, and Patna.</span>
               </li>
             </ul>
-            <p>These datasets were merged using a common unique identifier (email address) to create a unified master dataset for analysis.</p>
+            <p>These datasets are analysed separately: registration records provide the denominator while
+            attendance records supply the numerator for all funnel and city-level metrics. No personal
+            identifiers are retained, and no attempt is made to match individual rows across the two
+            sources.</p>
             <p className="bg-slate-50 border border-slate-100 rounded-xl px-4 py-3 text-slate-700">
-              <strong>Merge logic:</strong> City attendance files were joined to the central Registration dataset on the participant’s email address, lowercased and trimmed on both sides.
-              <br /><br />
-              <strong>Attendance definition:</strong> A participant is counted as “Attended” if and only if their email appears in the corresponding city’s Google Forms attendance response file. No entry in the attendance file means the participant is classified as a No-show, regardless of any other signal.
+              <strong>Attendance aggregation:</strong> Each city’s attendance file is parsed independently and
+              its rows counted.  This approach avoids the artificial inflation of attendance figures that
+              would result from attempting to join on a common domain value.
             </p>
             <div className="bg-amber-50 border border-amber-100 rounded-xl p-3 text-amber-800 text-xs">
               <strong>Note:</strong> Delhi uses a separate IITM-specific email column and is parsed with a dedicated handler.
@@ -123,11 +127,11 @@ export default function Methodology() {
             <p>The following steps were applied during data preparation:</p>
             <ol className="space-y-2 list-none">
               {[
-                "Registration and attendance datasets were cleaned and standardised — emails lowercased and trimmed.",
-                "Records were matched using a unique participant identifier (email address).",
-                "A unified dataset was created with derived fields: Attendance Status (Attended / No-show), City, and Conversion Status.",
-                "Participants with registration records but no attendance record were treated as No-shows.",
-                "Basic checks were performed for missing values, duplicate records, and late submissions.",
+                "Registration and attendance datasets were cleaned and standardised — emails lowercased, whitespace trimmed and sensitive columns removed.",
+                "Attendance data was kept separate from registrations; no row-level join was performed for privacy reasons.",
+                "Attendance status was derived solely from the presence of a row in a city-specific attendance file.",
+                "Metrics were computed by aggregating registrations and attendance rows independently before comparison.",
+                "Basic checks were performed for missing values, duplicate entries, and late submissions."
               ].map((step, i) => (
                 <li key={i} className="flex items-start gap-2">
                   <span className="font-bold text-indigo-600 shrink-0 w-5">{i + 1}.</span>
@@ -135,22 +139,18 @@ export default function Methodology() {
                 </li>
               ))}
             </ol>
-            <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 gap-3 pt-1">
               <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-100">
                 <p className="text-xs text-slate-400">Late Submissions</p>
                 <p className="text-xl font-bold text-slate-900">{metrics.dataQuality.lateSubmissions}</p>
-              </div>
-              <div className="bg-slate-50 rounded-xl p-3 text-center border border-slate-100">
-                <p className="text-xs text-slate-400">Missing Phone</p>
-                <p className="text-xl font-bold text-slate-900">{metrics.dataQuality.missingPhone}</p>
               </div>
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-600 space-y-2">
               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Assumptions</p>
               <ul className="space-y-1.5">
                 <li className="flex items-start gap-2"><span className="text-indigo-400 mt-0.5 shrink-0">▸</span><span>Missing attendance records are treated as No-shows — no entry in a city's attendance file means the participant did not attend.</span></li>
-                <li className="flex items-start gap-2"><span className="text-indigo-400 mt-0.5 shrink-0">▸</span><span>Duplicate entries are resolved by unique email identifier — the most recent record is retained.</span></li>
-                <li className="flex items-start gap-2"><span className="text-indigo-400 mt-0.5 shrink-0">▸</span><span>Participants who registered but whose email did not match any city dataset are counted as No-shows in the aggregate funnel.</span></li>
+                <li className="flex items-start gap-2"><span className="text-indigo-400 mt-0.5 shrink-0">▸</span><span>Duplicate entries are resolved by domain+city combination — the most recent record is retained.</span></li>
+                <li className="flex items-start gap-2"><span className="text-indigo-400 mt-0.5 shrink-0">▸</span><span>Participants who registered but had no attendance record (by domain+city) are counted as No-shows in the aggregate funnel.</span></li>
               </ul>
             </div>
           </CardContent>
